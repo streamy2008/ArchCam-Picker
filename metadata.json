@@ -1,0 +1,8 @@
+{
+  "name": "ArchTech Optics",
+  "description": "建筑摄影技术相机选型与光学对比平台：对比 ALPA（含 12 PLUS）、Cambo、Arca-Swiss（含 Pico）与 Linhof 四大品牌 12 款技术相机及上市年份，支持 Hasselblad CFV 100C / X2D 100C、7 支移轴与施耐德数码镜头及接板体系的法兰距校验、像场移轴模拟与建筑透视对比。",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
