@@ -19,6 +19,8 @@ import {
   OFFICIAL_CAMERA_LENS_MATRIX,
   PICO_HASSELBLAD_H_LENSES,
   PICO_HASSELBLAD_H_SYSTEM_REQ,
+  PICO_M645_LENSES,
+  PICO_M645_SYSTEM_REQ,
 } from '../data/equipment';
 import {
   ALL_CAMERA_OFFICIAL_LENS_CHARTS,
@@ -78,7 +80,7 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
     'linhof-techno',
   ]);
   const [activeSubTab, setActiveSubTab] = useState<
-    'official-charts' | 'official-lenses' | 'pico-hc-hcd' | 'cameras' | 'boards'
+    'official-charts' | 'official-lenses' | 'pico-hc-hcd' | 'pico-m645' | 'cameras' | 'boards'
   >('official-charts');
   const [selectedChartCameraId, setSelectedChartCameraId] = useState<string>('arca-pico');
   const [chartGroupFilter, setChartGroupFilter] = useState<string>('ALL');
@@ -86,6 +88,11 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
   const [picoSeriesFilter, setPicoSeriesFilter] = useState<'ALL' | 'HC' | 'HCD'>('ALL');
   const [picoTypeFilter, setPicoTypeFilter] = useState<'ALL' | 'prime' | 'zoom'>('ALL');
   const [picoPriceSort, setPicoPriceSort] = useState<'default' | 'price-asc' | 'price-desc'>('default');
+  const [m645SeriesFilter, setM645SeriesFilter] = useState<
+    'ALL' | 'blue-ring-ls' | 'mamiya-afd' | 'mamiya-mf'
+  >('ALL');
+  const [m645TypeFilter, setM645TypeFilter] = useState<'ALL' | 'prime' | 'zoom'>('ALL');
+  const [m645Sort, setM645Sort] = useState<'default' | 'ic-desc' | 'weight-asc'>('default');
   const [officialBackendView, setOfficialBackendView] = useState<BackendId>(selectedBackendId);
   const [inspectedCell, setInspectedCell] = useState<{ cameraId: string; lensId: string }>({
     cameraId: 'arca-pico',
@@ -176,22 +183,22 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
 
   return (
     <section id="matrix" className="border-b border-[#DEE2E6] bg-white">
-      <div className="max-w-[1360px] mx-auto px-6 py-14">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-10 sm:py-14">
         {/* Section Heading + Sub-View Switcher */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[#DEE2E6]">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 sm:pb-8 border-b border-[#DEE2E6]">
           <div className="space-y-2 max-w-2xl">
             <p className="text-xs font-medium text-[#525866]">
               01. 机身矩阵与接板生态 · 4 品牌 12 款代表机型（2004–2024）
             </p>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111315]">
+            <h2 className="text-xl sm:text-3xl font-bold tracking-tight text-[#111315]">
               四品牌技术相机参数对比与镜头接板互通图谱
             </h2>
-            <p className="text-sm text-[#525866] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#525866] leading-relaxed">
               完整覆盖平板刚性体系（ALPA 12 MAX / PLUS / STC、Cambo WRS、Arca Rm3di）、现代紧凑单轨（Arca-Swiss Pico / Cambo Actus）与德系折叠/双轨皮腔（Linhof 全系 4 款），并标注各机型上市年份与接板跨机复用能力。
             </p>
           </div>
 
-          <div className="inline-flex flex-wrap p-1 bg-[#F1F3F5] border border-[#DEE2E6] rounded-[3px] shrink-0 self-start md:self-auto">
+          <div className="flex md:inline-flex flex-nowrap md:flex-wrap overflow-x-auto touch-scroll-x max-w-full p-1 bg-[#F1F3F5] border border-[#DEE2E6] rounded-[3px] shrink-0 self-stretch md:self-auto">
             <button
               type="button"
               onClick={() => setActiveSubTab('official-charts')}
@@ -224,6 +231,17 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
               }`}
             >
               Pico · 哈苏 HC/HCD 报价 (12)
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveSubTab('pico-m645')}
+              className={`px-3.5 py-2 text-xs font-medium rounded-[2px] transition-colors duration-150 whitespace-nowrap shrink-0 ${
+                activeSubTab === 'pico-m645'
+                  ? 'bg-white text-[#111315] border border-[#DEE2E6]'
+                  : 'text-[#525866] hover:text-[#111315] border border-transparent'
+              }`}
+            >
+              Pico · 飞思/玛米亚 M645 (22)
             </button>
             <button
               type="button"
@@ -405,18 +423,30 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
               </div>
 
               {activeOfficialChart.cameraId === 'arca-pico' && (
-                <button
-                  type="button"
-                  onClick={() => setActiveSubTab('pico-hc-hcd')}
-                  className="text-xs font-medium text-[#1D4ED8] hover:underline"
-                >
-                  查看 Pico 适配的 12 支哈苏 HC / HCD 完整明细 →
-                </button>
+                <div className="flex flex-wrap items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={() => setActiveSubTab('pico-hc-hcd')}
+                    className="text-xs font-medium text-[#1D4ED8] hover:underline"
+                  >
+                    Pico 哈苏 HC / HCD (12) →
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveSubTab('pico-m645')}
+                    className="text-xs font-medium text-[#C8281E] hover:underline"
+                  >
+                    Pico 飞思 / 玛米亚 M645 及成像圈 (22) →
+                  </button>
+                </div>
               )}
             </div>
 
             {/* Official Chart Table */}
-            <div className="border border-[#DEE2E6] overflow-x-auto bg-white">
+            <p className="md:hidden text-[11px] text-[#525866] tabular-nums-mono">
+              ← 左右滑动表格查看完整后端状态与原厂接板备注 →
+            </p>
+            <div className="border border-[#DEE2E6] overflow-x-auto touch-scroll-x bg-white">
               <table className="w-full text-left border-collapse min-w-[960px]">
                 <thead>
                   <tr className="bg-[#F1F3F5] border-b border-[#DEE2E6] text-[11px] font-medium text-[#525866]">
@@ -612,7 +642,10 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
             </div>
 
             {/* 12 Official Hasselblad HC / HCD Lenses Table with Xianyu Secondhand Prices */}
-            <div className="border border-[#DEE2E6] overflow-x-auto bg-white">
+            <p className="md:hidden text-[11px] text-[#525866] tabular-nums-mono">
+              ← 左右滑动查看像场覆盖、闲鱼报价与移轴余量 →
+            </p>
+            <div className="border border-[#DEE2E6] overflow-x-auto touch-scroll-x bg-white">
               <table className="w-full text-left border-collapse min-w-[1220px]">
                 <thead>
                   <tr className="bg-[#F1F3F5] border-b border-[#DEE2E6] text-[11px] font-medium text-[#525866]">
@@ -719,6 +752,295 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
                 <p className="font-semibold text-[#111315] mb-1">3. 价格参考口径</p>
                 <p>
                   报价汇总自国内闲鱼及二手摄影器材行常见个人/商家成交区间（不含原厂盒说极品收藏溢价与坏快门/霉雾瑕疵机），实际成交会随成色与快门数浮动。
+                </p>
+              </div>
+            </div>
+          </div>
+        ) : activeSubTab === 'pico-m645' ? (
+          /* Sub-View: Arca-Swiss Pico Phase One (Blue/Silver Ring) & Mamiya 645 Compatibility + Image Circle List */
+          <div className="pt-8 space-y-6">
+            {/* System Hardware Blueprint Strip */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 border border-[#DEE2E6] bg-[#F8F9FA] divide-y lg:divide-y-0 lg:divide-x divide-[#DEE2E6]">
+              <div className="lg:col-span-5 p-5 space-y-2.5">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#111315]">
+                  <ShieldCheck className="w-4 h-4 text-[#15803D] shrink-0" aria-hidden="true" />
+                  <span>Arca-Swiss Pico 官方飞思 / 玛米亚 M645 适配硬件</span>
+                </div>
+                <dl className="space-y-2 text-xs">
+                  <div className="flex items-baseline justify-between gap-4 border-b border-[#DEE2E6]/70 pb-1.5">
+                    <dt className="text-[#525866]">专用接板</dt>
+                    <dd className="font-semibold text-[#111315] tabular-nums-mono text-right">
+                      SKU {PICO_M645_SYSTEM_REQ.lensPlateSku} · Pico M645 Electronic Plate
+                    </dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-4 border-b border-[#DEE2E6]/70 pb-1.5">
+                    <dt className="text-[#525866]">电子光圈控制盒</dt>
+                    <dd className="font-semibold text-[#111315] tabular-nums-mono text-right">
+                      SKU {PICO_M645_SYSTEM_REQ.eModuleSku} · 蓝圈/AFD 必配（手动头免配）
+                    </dd>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-4">
+                    <dt className="text-[#525866]">M645 法兰距 / 来源</dt>
+                    <dd className="font-semibold text-[#1D4ED8] tabular-nums-mono text-right">
+                      {PICO_M645_SYSTEM_REQ.flangeFocalDistanceMm.toFixed(1)} mm · arca-swiss-usa.com / phaseone.com
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div className="lg:col-span-7 p-5 space-y-2 text-xs text-[#525866] leading-relaxed">
+                <p>
+                  <strong className="text-[#111315]">电控与手动光圈机制：</strong>
+                  {PICO_M645_SYSTEM_REQ.shutterControlNote}
+                </p>
+                <p>
+                  <strong className="text-[#111315]">645 成像圈基准与 44×33mm 移轴余量：</strong>
+                  {PICO_M645_SYSTEM_REQ.imageCircleNote}
+                </p>
+              </div>
+            </div>
+
+            {/* Filter & Sort Toolbar */}
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="inline-flex flex-wrap p-1 bg-[#F1F3F5] border border-[#DEE2E6] rounded-[3px]">
+                  {[
+                    { value: 'ALL', label: '全部 M645 (22)' },
+                    { value: 'blue-ring-ls', label: '飞思蓝圈 LS (12)' },
+                    { value: 'mamiya-afd', label: '玛米亚 AF/D (4)' },
+                    { value: 'mamiya-mf', label: '玛米亚手动 C/N/A (6)' },
+                  ].map((item) => (
+                    <button
+                      key={item.value}
+                      type="button"
+                      onClick={() =>
+                        setM645SeriesFilter(
+                          item.value as 'ALL' | 'blue-ring-ls' | 'mamiya-afd' | 'mamiya-mf'
+                        )
+                      }
+                      className={`px-3 py-1.5 text-xs font-medium rounded-[2px] transition-colors whitespace-nowrap shrink-0 ${
+                        m645SeriesFilter === item.value
+                          ? 'bg-[#111315] text-white'
+                          : 'text-[#525866] hover:text-[#111315]'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="inline-flex p-1 bg-[#F1F3F5] border border-[#DEE2E6] rounded-[3px]">
+                  {[
+                    { value: 'ALL', label: '定焦 + 变焦' },
+                    { value: 'prime', label: '定焦 (20)' },
+                    { value: 'zoom', label: '变焦 (2)' },
+                  ].map((item) => (
+                    <button
+                      key={item.value}
+                      type="button"
+                      onClick={() => setM645TypeFilter(item.value as 'ALL' | 'prime' | 'zoom')}
+                      className={`px-3 py-1.5 text-xs font-medium rounded-[2px] transition-colors whitespace-nowrap shrink-0 ${
+                        m645TypeFilter === item.value
+                          ? 'bg-white text-[#111315] border border-[#DEE2E6]'
+                          : 'text-[#525866] hover:text-[#111315] border border-transparent'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="inline-flex p-1 bg-[#F1F3F5] border border-[#DEE2E6] rounded-[3px]">
+                  {[
+                    { value: 'default', label: '按系列焦段' },
+                    { value: 'ic-desc', label: '成像圈 大→小' },
+                    { value: 'weight-asc', label: '镜重 轻→重' },
+                  ].map((item) => (
+                    <button
+                      key={item.value}
+                      type="button"
+                      onClick={() =>
+                        setM645Sort(item.value as 'default' | 'ic-desc' | 'weight-asc')
+                      }
+                      className={`px-2.5 py-1.5 text-xs font-medium rounded-[2px] transition-colors whitespace-nowrap shrink-0 ${
+                        m645Sort === item.value
+                          ? 'bg-white text-[#111315] border border-[#DEE2E6]'
+                          : 'text-[#525866] hover:text-[#111315] border border-transparent'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => onLoadCameraToRig('arca-pico')}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-[#111315] text-white hover:bg-[#C8281E] rounded-[3px] transition-colors whitespace-nowrap shrink-0"
+              >
+                <span>在配置器中查看 Arca-Swiss Pico</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+
+            {/* 22 Phase One / Mamiya 645 Lenses & Image Circles Table */}
+            <p className="md:hidden text-[11px] text-[#525866] tabular-nums-mono">
+              ← 左右滑动查看对应成像圈标尺与 44×33 安全移轴 →
+            </p>
+            <div className="border border-[#DEE2E6] overflow-x-auto touch-scroll-x bg-white">
+              <table className="w-full text-left border-collapse min-w-[1260px]">
+                <thead>
+                  <tr className="bg-[#F1F3F5] border-b border-[#DEE2E6] text-[11px] font-medium text-[#525866]">
+                    <th className="py-3 px-4">飞思 / 玛米亚 M645 适配镜头型号</th>
+                    <th className="py-3 px-3 text-center">系列 / 光圈控制</th>
+                    <th className="py-3 px-3">等效 35mm (44×33)</th>
+                    <th className="py-3 px-3">对应成像圈 (Ø mm)</th>
+                    <th className="py-3 px-3">44×33 安全移轴</th>
+                    <th className="py-3 px-3 text-right">镜重</th>
+                    <th className="py-3 px-3">CFV / X2D 兼容</th>
+                    <th className="py-3 px-4">Pico 建筑实拍与光学点评</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#DEE2E6] text-xs">
+                  {PICO_M645_LENSES.filter((item) => {
+                    if (m645SeriesFilter !== 'ALL' && item.series !== m645SeriesFilter) return false;
+                    if (m645TypeFilter !== 'ALL' && item.type !== m645TypeFilter) return false;
+                    return true;
+                  })
+                    .slice()
+                    .sort((a, b) => {
+                      if (m645Sort === 'ic-desc') return b.imageCircleMm - a.imageCircleMm;
+                      if (m645Sort === 'weight-asc') return a.weightGrams - b.weightGrams;
+                      return 0;
+                    })
+                    .map((item) => {
+                      // Gauge scale relative to 100mm full width; mark 54.8mm (44×33 diag) & 67.2mm (full 645 diag)
+                      const barPct = Math.min(100, Math.round((item.imageCircleMm / 100) * 100));
+                      const barColor =
+                        item.coverageTier === 'generous-tele'
+                          ? 'bg-[#15803D]'
+                          : item.coverageTier === 'standard-645'
+                          ? 'bg-[#1D4ED8]'
+                          : 'bg-[#B45309]';
+
+                      return (
+                        <tr key={item.id} className="hover:bg-[#F8F9FA] align-top">
+                          <td className="py-3.5 px-4 whitespace-nowrap">
+                            <div className="font-semibold text-sm text-[#111315]">{item.model}</div>
+                            <div className="tabular-nums-mono text-[11px] text-[#525866] mt-0.5">
+                              M645 FFD {item.flangeFocalDistanceMm.toFixed(1)} mm ·{' '}
+                              {item.apertureControl === 'electronic-010500'
+                                ? '接板 010915 + 控制盒 010500'
+                                : '接板 010915（直调机械光圈环）'}
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-3 text-center whitespace-nowrap">
+                            <div
+                              className={`font-bold ${
+                                item.series === 'blue-ring-ls'
+                                  ? 'text-[#1D4ED8]'
+                                  : item.series === 'mamiya-afd'
+                                  ? 'text-[#111315]'
+                                  : 'text-[#15803D]'
+                              }`}
+                            >
+                              {item.seriesLabel}
+                            </div>
+                            <div className="text-[11px] text-[#525866] mt-0.5">
+                              {item.apertureControl === 'electronic-010500'
+                                ? '电子光圈'
+                                : '机械光圈环'}
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-3 whitespace-nowrap tabular-nums-mono text-[#111315]">
+                            <div className="font-medium">{item.equiv35mmLabel}</div>
+                            <div className="text-[11px] text-[#525866] mt-0.5">
+                              {item.maxAperture} · {item.type === 'prime' ? '定焦' : '变焦'}
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-3 whitespace-nowrap min-w-[185px]">
+                            <div className="font-bold tabular-nums-mono text-[#111315]">
+                              {item.imageCircleLabel}
+                            </div>
+                            <div className="mt-1.5 relative h-2 bg-[#F1F3F5] border border-[#DEE2E6] overflow-hidden">
+                              <div
+                                className={`h-full ${barColor}`}
+                                style={{ width: `${barPct}%` }}
+                              />
+                              {/* 54.8mm 44×33 sensor diagonal reference tick */}
+                              <div
+                                className="absolute top-0 bottom-0 w-px bg-[#111315]/70"
+                                style={{ left: '54.8%' }}
+                                title="44×33mm 传感器对角线 54.8mm"
+                              />
+                              {/* 67.2mm full-645 diagonal reference tick */}
+                              <div
+                                className="absolute top-0 bottom-0 w-px bg-[#C8281E]/75"
+                                style={{ left: '67.2%' }}
+                                title="全幅 645 对角线 67.2mm"
+                              />
+                            </div>
+                            <div className="flex items-center justify-between text-[10px] tabular-nums-mono text-[#525866] mt-0.5">
+                              <span>44×33: 54.8</span>
+                              <span>645: 67.2</span>
+                              <span>100mm</span>
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-3 whitespace-nowrap">
+                            <div
+                              className={`font-bold tabular-nums-mono ${
+                                item.coverageTier === 'generous-tele'
+                                  ? 'text-[#15803D]'
+                                  : item.coverageTier === 'standard-645'
+                                  ? 'text-[#1D4ED8]'
+                                  : 'text-[#B45309]'
+                              }`}
+                            >
+                              {item.safeShift4433Label}
+                            </div>
+                            <div className="text-[11px] text-[#525866] mt-0.5">
+                              单向余量 +{((item.imageCircleMm - 54.8) / 2).toFixed(1)} mm
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-3 text-right tabular-nums-mono whitespace-nowrap text-[#111315]">
+                            {item.weightGrams.toLocaleString()}{' '}
+                            <span className="text-[#525866]">g</span>
+                          </td>
+                          <td className="py-3.5 px-3 whitespace-nowrap">
+                            <div className="text-[#15803D] font-medium">{item.cfv100cStatus}</div>
+                            <div className="text-[#1D4ED8] font-medium mt-0.5">
+                              {item.x2d100cStatus}
+                            </div>
+                          </td>
+                          <td className="py-3.5 px-4 text-[#525866] leading-relaxed max-w-[330px]">
+                            {item.architecturalNote}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* M645 Optical & System Advisory Footer */}
+            <div className="border border-[#DEE2E6] bg-[#F8F9FA] p-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-[#525866] leading-relaxed">
+              <div>
+                <p className="font-semibold text-[#111315] mb-1">1. 成像圈与安全移轴换算口径</p>
+                <p>
+                  飞思 / 玛米亚官方未逐支公布毫米级极限像场，此处综合全幅 645（53.7×40.4mm，对角线 <span className="tabular-nums-mono text-[#111315]">67.2mm</span>）设计底线与技术机实测暗角边界标定；在 44×33mm（对角线 <span className="tabular-nums-mono text-[#111315]">54.8mm</span>）上，理论单向半径余量为 <span className="tabular-nums-mono text-[#111315]">(Ø - 54.8) / 2</span>。
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold text-[#111315] mb-1">2. 蓝圈 LS 电控 vs 手动环零供电</p>
+                <p>
+                  <strong className="text-[#111315]">飞思蓝圈 / 银圈 LS 与玛米亚 AF/D</strong> 需配 <span className="tabular-nums-mono text-[#111315]">010915 + 010500</span> 电子控制光圈，解析力可榨干一亿像素；若追求轻便与极简外拍，<strong className="text-[#111315]">玛米亚 Sekor C/N/A 手动头</strong>（如 45/2.8 N、55/2.8 N、120/4 Macro A、200/2.8 APO）自带光圈环可彻底省去外接控制盒。
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold text-[#111315] mb-1">3. 与大画幅技术镜头的分工</p>
+                <p>
+                  M645 镜头凭借 <span className="tabular-nums-mono text-[#111315]">63.3mm</span> 长法兰距完美解决 X2D 100C 广角/中长焦皮腔拥挤与导轨拉伸问题，但 Ø70–88mm 像场仍小于施耐德 XL/罗敦司得 HR（Ø90–137mm）；极限 ±15–20mm 广角立面移轴仍建议首选专业技术镜头。
                 </p>
               </div>
             </div>

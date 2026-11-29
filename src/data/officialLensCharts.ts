@@ -53,7 +53,7 @@ const ARCA_PICO_CHART: CameraOfficialLensChart = {
     '关键勘误核实：根据官方清单，Schneider 47 XL Digitar 在 HBD-X（X2D 100C）上为「OK*」（配 010905 10mm 凹板即全功能适配），仅在 Fuji GFX / Sony E / L-Mount / Canon R 上受限为 NO MOVEMENT*、Nikon Z 为 NO TILT*！',
     '根据官方清单，Schneider 35 XL Apo-Digitar 在 HBD-V（CFV 100C）上为「OK*」（配 010905 10mm 凹板），在 HBD-X（X2D 100C）上为「X」不支持。',
     '标准清单收录至施耐德 120 N / 120 asph. 与罗敦司得 138 HR；Pico 原厂套装已标配 10 cm 与 15 cm 双单轨，使用 180mm T 时须切换为套装自带 15cm 单轨并配 +45mm 礼帽前伸板。',
-    '另可通过官方 SKU 010909 哈苏 H 接板 + SKU 010500 电子光圈控制盒完整支持 12 支哈苏 HC / HCD 镜头（见下方专属标签）。',
+    '另可通过官方 SKU 010909 哈苏 H 接板 + SKU 010500 电子光圈控制盒完整支持 12 支哈苏 HC / HCD 镜头，并通过 SKU 010915 M645 接板（+ 010500）支持 22 支飞思蓝圈 LS / 玛米亚 645 镜头（见上方专属标签）。',
   ],
   rows: [
     // Rodenstock HR (12) — exact row-by-row transcription from official Pico chart

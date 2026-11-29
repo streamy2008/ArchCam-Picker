@@ -18,9 +18,24 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 68px;
     font-family: var(--font-sans);
     background-color: var(--color-canvas);
     color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    overflow-x: clip;
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  @media (display-mode: standalone) {
+    body {
+      overscroll-behavior-y: none;
+    }
   }
 
   h1, h2, h3, h4 {
@@ -31,12 +46,19 @@
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]) {
     cursor: pointer;
+    touch-action: manipulation;
   }
 }
 
 .tabular-nums-mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+/* Smooth horizontal momentum scrolling for wide engineering tables on mobile */
+.touch-scroll-x {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
 }
 
 /* Swiss technical drafting fine coordinate grid (strictly <= 4% ink opacity) */
@@ -58,6 +80,7 @@ input[type="range"].precision-slider {
   background: #DEE2E6;
   border-radius: 1px;
   outline: none;
+  touch-action: pan-y;
 }
 
 input[type="range"].precision-slider::-webkit-slider-thumb {
@@ -84,6 +107,25 @@ input[type="range"].precision-slider::-moz-range-thumb {
   border: 1px solid #111315;
   border-radius: 2px;
   cursor: ew-resize;
+}
+
+/* Larger touch-friendly micrometer thumb on mobile touchscreens */
+@media (pointer: coarse) {
+  input[type="range"].precision-slider {
+    height: 6px;
+    padding: 12px 0;
+    background-clip: content-box;
+  }
+
+  input[type="range"].precision-slider::-webkit-slider-thumb {
+    width: 22px;
+    height: 26px;
+  }
+
+  input[type="range"].precision-slider::-moz-range-thumb {
+    width: 22px;
+    height: 26px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

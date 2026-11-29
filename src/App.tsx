@@ -24,6 +24,8 @@ import { ImageCircleSimulator } from './components/ImageCircleSimulator';
 import { DepthOfFieldPreviewSection } from './components/DepthOfFieldPreviewSection';
 import { PerspectiveAndPortabilitySection } from './components/PerspectiveAndPortabilitySection';
 import { ComparisonDrawer, SavedKit } from './components/ComparisonDrawer';
+import { MobileBottomNav } from './components/MobileBottomNav';
+import { OfflineIndicator } from './components/OfflineIndicator';
 
 const STORAGE_KEY = 'archtech_optics_saved_kits_v1';
 
@@ -368,8 +370,8 @@ export default function App() {
         />
       </main>
 
-      <footer className="border-t border-[#DEE2E6] bg-white">
-        <div className="max-w-[1360px] mx-auto px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#525866]">
+      <footer className="border-t border-[#DEE2E6] bg-white pb-20 md:pb-0">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#525866]">
           <p>
             ArchTech Optics · 建筑摄影技术相机光学与机械选型参考（ALPA · Cambo · Arca-Swiss · Linhof）
           </p>
@@ -378,6 +380,9 @@ export default function App() {
           </p>
         </div>
       </footer>
+
+      <MobileBottomNav />
+      <OfflineIndicator />
 
       <ComparisonDrawer
         isOpen={drawerOpen}
