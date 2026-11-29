@@ -133,8 +133,12 @@ export interface DepthOfFieldResult {
   diffractionLabel: string;
   // Scheimpflug geometry
   hingeDistanceM: number | null; // J = f / sin(tilt)
-  optimalGroundTiltDeg: number; // arcsin(f / cameraHeight)
+  optimalGroundTiltDeg: number; // arcsin(f / cameraHeight) — pure flat ground plane
+  optimalSceneTiltDeg: number; // Chebyshev minimax optimal tilt for 2.5m–45m architectural planes
+  optimalSceneFocusM: number; // Optimal focus distance paired with optimalSceneTiltDeg
+  optimalSceneRequiredAperture: number; // Minimum F-stop needed for all 3 planes sharp at optimal tilt
   wedgeHalfAngleDeg: number; // angular half-thickness of sharp wedge around tilted PoF
+  wedgeDeltaTan: number; // exact Δ(tan α) = (N * c * J_mm) / f^2 for geometrically faithful SVG plotting
   planePitchDeg: number; // angle of tilted plane of focus relative to horizontal ground
   // Sample depth planes for real-time visual preview (blur in px: 0 = tack sharp)
   samplePlanes: {
@@ -1037,14 +1041,49 @@ export function computeDepthOfFieldAndTilt(
   }
 
   // Scheimpflug Hinge Rule: J = f / sin(tilt) (distance below lens axis to hinge line)
-  // Optimal tilt to place focal plane flat along ground at height H_cam below lens: sin(θ) = f / (H_cam * 1000)
+  // 1) Pure flat-ground tilt: sin(θ) = f / (H_cam * 1000)
   const optimalGroundTiltDeg = Number(
     ((Math.asin(Math.min(0.99, f / (cameraHeightM * 1000))) * 180) / Math.PI).toFixed(2)
   );
 
+  // 2) Architectural 3-plane Chebyshev minimax optimal tilt & focus across:
+  //    FG (2.5m, 0.25m), MG (12m, 2.2m), BG (45m, 16.0m)
+  //    Minimizes worst-case CoC = (f^2 / (N * 1000)) * |1/x_i + ((y_i - H)/x_i) * (1/J) - 1/s|
+  const rawSamples: {
+    id: 'foreground' | 'midground' | 'background';
+    label: string;
+    distanceM: number;
+    heightM: number;
+  }[] = [
+    { id: 'foreground', label: '前景石材/广场 (2.5m)', distanceM: 2.5, heightM: 0.25 },
+    { id: 'midground', label: '中景廊柱/入口 (12m)', distanceM: 12, heightM: 2.2 },
+    { id: 'background', label: '远景建筑主立面 (45m)', distanceM: 45, heightM: 16.0 },
+  ];
+
+  const a1 = 1 / rawSamples[0].distanceM;
+  const b1 = (rawSamples[0].heightM - cameraHeightM) / rawSamples[0].distanceM;
+  const a2 = 1 / rawSamples[1].distanceM;
+  const b2 = (rawSamples[1].heightM - cameraHeightM) / rawSamples[1].distanceM;
+  const a3 = 1 / rawSamples[2].distanceM;
+  const b3 = (rawSamples[2].heightM - cameraHeightM) / rawSamples[2].distanceM;
+
+  const optInvJ = Math.max(0.05, (a1 - a3) / Math.max(0.05, b3 - b1));
+  const optJ = 1 / optInvJ;
+  const val13 = a1 + b1 * optInvJ;
+  const val2 = a2 + b2 * optInvJ;
+  const optInvS = Math.max(1 / 60, (val13 + val2) / 2);
+  const optimalSceneFocusM = Number(Math.min(60, Math.max(1.5, 1 / optInvS)).toFixed(1));
+  const optimalSceneTiltDeg = Number(
+    ((Math.asin(Math.min(0.99, f / (optJ * 1000))) * 180) / Math.PI).toFixed(2)
+  );
+  const minimaxResidualInvM = Math.abs(val13 - val2) / 2;
+  const optimalSceneRequiredAperture = Number(
+    (((f * f) * minimaxResidualInvM) / (cocMm * 1000)).toFixed(1)
+  );
+
   const tiltRad = (tiltDeg * Math.PI) / 180;
   const hingeDistanceM =
-    tiltDeg > 0.05 ? Number((f / 1000 / Math.sin(tiltRad)).toFixed(2)) : null;
+    tiltDeg > 0.02 ? Number((f / 1000 / Math.sin(tiltRad)).toFixed(2)) : null;
 
   // Exact Merklinger Scheimpflug wedge angular half-thickness:
   // Perturbing sensor image distance by ±(N * c) pivots the Plane of Focus around the Hinge Line (J)
@@ -1061,30 +1100,14 @@ export function computeDepthOfFieldAndTilt(
 
   // Angle of Plane of Focus relative to horizontal:
   // PoF passes through Hinge Point (x=0, y = H_cam - J) and Focus Point (x=focusDistanceM, y = H_cam)
-  // When J == H_cam (optimal tilt), Hinge is on the ground (y=0); adjusting focus distance pitches PoF up/down around Hinge
   const planePitchDeg =
     hingeDistanceM !== null
       ? Number(((Math.atan2(hingeDistanceM, focusDistanceM) * 180) / Math.PI).toFixed(1))
       : 90;
 
-  // Evaluate 3 real-world architectural depth planes for visual DoF preview:
-  // 1) Foreground plaza detail (2.5m ahead, on ground y=0.25m)
-  // 2) Midground colonnade / atrium entrance (12m ahead, y=2.2m)
-  // 3) Background architectural facade tower (45m ahead, y=16.0m)
-  const rawSamples: {
-    id: 'foreground' | 'midground' | 'background';
-    label: string;
-    distanceM: number;
-    heightM: number;
-  }[] = [
-    { id: 'foreground', label: '前景石材/广场 (2.5m)', distanceM: 2.5, heightM: 0.25 },
-    { id: 'midground', label: '中景廊柱/入口 (12m)', distanceM: 12, heightM: 2.2 },
-    { id: 'background', label: '远景建筑主立面 (45m)', distanceM: 45, heightM: 16.0 },
-  ];
-
   const samplePlanes = rawSamples.map((sample) => {
     let cocAtSensorMm: number;
-    if (tiltDeg <= 0.05 || hingeDistanceM === null || hingeMm === null) {
+    if (tiltDeg <= 0.02 || hingeDistanceM === null || hingeMm === null) {
       // Standard thin-lens defocus CoC: c = (f^2 / (N * (s - f))) * |d - s| / d
       const dMm = sample.distanceM * 1000;
       cocAtSensorMm =
@@ -1130,7 +1153,11 @@ export function computeDepthOfFieldAndTilt(
     diffractionLabel,
     hingeDistanceM,
     optimalGroundTiltDeg,
+    optimalSceneTiltDeg,
+    optimalSceneFocusM,
+    optimalSceneRequiredAperture,
     wedgeHalfAngleDeg,
+    wedgeDeltaTan,
     planePitchDeg,
     samplePlanes,
   };

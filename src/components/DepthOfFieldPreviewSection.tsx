@@ -48,37 +48,34 @@ export const DepthOfFieldPreviewSection: React.FC<DepthOfFieldPreviewSectionProp
   const mgPlane = dof.samplePlanes[1];
   const bgPlane = dof.samplePlanes[2];
 
-  // SVG Side-Elevation Optical Diagram Coordinates (viewBox 560 x 260)
-  // Ground line at y = 215, Camera at x = 62, optical axis at yCam = 215 - cameraHeightM * 26
+  // SVG Side-Elevation Optical Diagram Coordinates (viewBox 560 x 264)
+  // Unified vertical scale (11.2 px/m) so camera, hinge point, PoF ray, sharp wedge,
+  // foreground stone (0.25m), colonnade (2.2m), and 16m tower are 100% geometrically consistent.
   const svgW = 560;
-  const svgH = 260;
-  const groundY = 215;
+  const svgH = 264;
+  const groundY = 216;
   const camX = 62;
-  const camY = Math.max(82, Math.min(185, groundY - cameraHeightM * 28));
   const maxDistM = 60;
-  const distToX = (dM: number) => camX + (Math.min(maxDistM, Math.max(0, dM)) / maxDistM) * (svgW - camX - 28);
-  const heightToY = (hM: number) => groundY - hM * 11; // compressed vertical scale for tall buildings
+  const yScale = 11.2;
+  const distToX = (dM: number) =>
+    camX + (Math.min(maxDistM, Math.max(0, dM)) / maxDistM) * (svgW - camX - 24);
+  const heightToY = (hM: number) => groundY - hM * yScale;
+  const camY = heightToY(cameraHeightM);
 
   // Near/Far parallel DoF slab when tilt == 0
   const nearX = distToX(dof.nearLimitM);
   const focusX = distToX(Math.min(maxDistM, focusDistanceM));
   const farX = dof.farLimitM !== null ? distToX(Math.min(maxDistM, dof.farLimitM)) : svgW - 22;
 
-  // Scheimpflug wedge polygon when tilt > 0
-  const hingeY =
-    dof.hingeDistanceM !== null
-      ? Math.min(svgH + 60, camY + dof.hingeDistanceM * 28)
-      : groundY;
-  const pofEndX = svgW - 22;
-  // Plane of Focus line passes from (camX, hingeY) through (focusX, camY) extended to pofEndX
-  const pofSlope = (camY - hingeY) / Math.max(12, focusX - camX);
-  const pofEndY = hingeY + pofSlope * (pofEndX - camX);
-
-  // Wedge half-spread visually reflecting exact dof.wedgeHalfAngleDeg
-  const wedgeSpreadRad = ((Math.min(26, Math.max(1.5, dof.wedgeHalfAngleDeg))) * Math.PI) / 180;
-  const pofAngleRad = Math.atan(pofSlope);
-  const upperEndY = hingeY + Math.tan(pofAngleRad - wedgeSpreadRad) * (pofEndX - camX);
-  const lowerEndY = hingeY + Math.tan(pofAngleRad + wedgeSpreadRad) * (pofEndX - camX);
+  // Scheimpflug wedge polygon in exact world coordinates mapped through heightToY
+  const yHingeWorldM = dof.hingeDistanceM !== null ? cameraHeightM - dof.hingeDistanceM : 0;
+  const hingeY = heightToY(yHingeWorldM);
+  const pofEndX = distToX(maxDistM);
+  const pofTan =
+    dof.hingeDistanceM !== null ? dof.hingeDistanceM / Math.max(0.1, focusDistanceM) : 0;
+  const pofEndY = heightToY(yHingeWorldM + maxDistM * pofTan);
+  const upperEndY = heightToY(yHingeWorldM + maxDistM * (pofTan + dof.wedgeDeltaTan));
+  const lowerEndY = heightToY(yHingeWorldM + maxDistM * (pofTan - dof.wedgeDeltaTan));
 
   return (
     <section id="dof-preview" className="border-b border-[#DEE2E6] bg-white">
@@ -135,7 +132,7 @@ export const DepthOfFieldPreviewSection: React.FC<DepthOfFieldPreviewSectionProp
                   <p className="text-[11px] text-[#525866]">当前光学配置</p>
                   <p className="text-sm font-bold text-[#111315] mt-0.5">
                     {lens.shortName} · f/{aperture} · 对焦 {focusDistanceM.toFixed(1)}m
-                    {tiltDeg > 0 ? ` · Tilt ${tiltDeg.toFixed(1)}°` : ''}
+                    {tiltDeg > 0 ? ` · Tilt ${tiltDeg.toFixed(2)}°` : ''}
                   </p>
                 </div>
                 <span className="tabular-nums-mono text-xs font-semibold px-2 py-1 bg-white border border-[#DEE2E6] text-[#1D4ED8] rounded-[2px] whitespace-nowrap">
@@ -284,15 +281,15 @@ export const DepthOfFieldPreviewSection: React.FC<DepthOfFieldPreviewSectionProp
                     沙姆前组俯仰（Scheimpflug Tilt · θ）
                   </label>
                   <span className="tabular-nums-mono font-bold text-[#C8281E]">
-                    {tiltDeg.toFixed(1)}°
+                    {tiltDeg.toFixed(2)}°
                   </span>
                 </div>
                 <input
                   id="dof-tilt-slider"
                   type="range"
                   min={0}
-                  max={6}
-                  step={0.1}
+                  max={15}
+                  step={0.05}
                   value={tiltDeg}
                   onChange={(e) => onChangeTiltDeg(Number(e.target.value))}
                   className="w-full precision-slider"
@@ -300,26 +297,20 @@ export const DepthOfFieldPreviewSection: React.FC<DepthOfFieldPreviewSectionProp
 
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                   <span className="text-[#525866]">
-                    机位高度{' '}
-                    <strong className="tabular-nums-mono text-[#111315]">
-                      {cameraHeightM.toFixed(1)}m
-                    </strong>{' '}
-                    · 理论地面平铺角{' '}
+                    建筑全焦推荐{' '}
                     <strong className="tabular-nums-mono text-[#C8281E]">
-                      {dof.optimalGroundTiltDeg}°
+                      {dof.optimalSceneTiltDeg.toFixed(2)}°
                     </strong>
+                    <span className="text-[#868E96] ml-1.5">
+                      （纯地面平铺 {dof.optimalGroundTiltDeg.toFixed(2)}°）
+                    </span>
                   </span>
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => {
-                        const optimalTilt = Math.min(6, dof.optimalGroundTiltDeg);
-                        onChangeTiltDeg(optimalTilt);
-                        const idealFocus = Math.min(
-                          60,
-                          Math.max(2, Number((cameraHeightM / 0.21).toFixed(1)))
-                        );
-                        onChangeFocusDistance(idealFocus);
+                        onChangeTiltDeg(Math.min(15, dof.optimalSceneTiltDeg));
+                        onChangeFocusDistance(dof.optimalSceneFocusM);
                       }}
                       className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium bg-[#111315] text-white hover:bg-[#C8281E] rounded-[2px] transition-colors"
                     >
@@ -337,6 +328,16 @@ export const DepthOfFieldPreviewSection: React.FC<DepthOfFieldPreviewSectionProp
                     )}
                   </div>
                 </div>
+
+                {dof.optimalSceneRequiredAperture > aperture * 1.05 && (
+                  <p className="text-[11px] text-[#B45309] bg-[#B45309]/[0.06] border border-[#B45309]/25 px-3 py-2 leading-snug rounded-[2px]">
+                    <strong>长焦景深楔形极限提示：</strong>
+                    {lens.focalLengthMm}mm 焦段景深楔形极窄，在当前机位高度（{cameraHeightM.toFixed(1)}m）下若需单张同时清晰覆盖 2.5m 地面与 45m 建筑立面，
+                    {dof.optimalSceneRequiredAperture <= 22
+                      ? `理论需收缩光圈至 f/${dof.optimalSceneRequiredAperture} 以上（或提高机位）。`
+                      : `已超出 f/22 单张物理景深极限（理论需 f/${dof.optimalSceneRequiredAperture}），实拍需采用多张景深合成（Focus Stacking）。`}
+                  </p>
+                )}
 
                 {/* Camera Height Fine Slider */}
                 <div className="flex items-center gap-3 pt-1">
@@ -379,7 +380,7 @@ export const DepthOfFieldPreviewSection: React.FC<DepthOfFieldPreviewSectionProp
                 </span>
                 <span>
                   {tiltDeg > 0
-                    ? `SCHEIMPFLUG TILT ${tiltDeg.toFixed(1)}° · HINGE J = ${dof.hingeDistanceM}M`
+                    ? `SCHEIMPFLUG TILT ${tiltDeg.toFixed(2)}° · HINGE J = ${dof.hingeDistanceM}M`
                     : `PARALLEL FOCAL PLANE · FOCUS ${focusDistanceM.toFixed(1)}M`}
                 </span>
               </div>
@@ -553,7 +554,7 @@ export const DepthOfFieldPreviewSection: React.FC<DepthOfFieldPreviewSectionProp
 
                   {/* Sharp Depth-of-Field Zone (Clipped inside sky/ground bounds) */}
                   <g clipPath="url(#dof-plot-clip)">
-                    {tiltDeg <= 0.05 ? (
+                    {tiltDeg <= 0.02 ? (
                       <>
                         {/* Standard Parallel Vertical DoF Slab */}
                         <rect
@@ -632,12 +633,21 @@ export const DepthOfFieldPreviewSection: React.FC<DepthOfFieldPreviewSectionProp
                   </text>
 
                   {/* Hinge Point Indicator J when tilted */}
-                  {tiltDeg > 0.05 && dof.hingeDistanceM !== null && hingeY <= svgH - 8 && (
+                  {tiltDeg > 0.02 && dof.hingeDistanceM !== null && (
                     <g>
-                      <circle cx={camX} cy={hingeY} r={4} fill="#C8281E" />
+                      <circle
+                        cx={camX}
+                        cy={Math.min(svgH - 8, Math.max(20, hingeY))}
+                        r={4}
+                        fill="#C8281E"
+                      />
                       <text
-                        x={camX + 8}
-                        y={Math.min(svgH - 6, hingeY + 3)}
+                        x={camX + 12}
+                        y={
+                          Math.abs(hingeY - (groundY + 18)) < 14
+                            ? Math.min(svgH - 6, groundY + 34)
+                            : Math.min(svgH - 6, Math.max(24, hingeY + 4))
+                        }
                         fontSize="9.5"
                         fontWeight="600"
                         fontFamily="IBM Plex Mono, Noto Serif SC, Source Han Serif SC, serif"
@@ -649,28 +659,28 @@ export const DepthOfFieldPreviewSection: React.FC<DepthOfFieldPreviewSectionProp
                   )}
 
                   {/* Architectural Sample Markers (Foreground 2.5m, Midground 12m, Tower 45m) */}
-                  {/* Foreground marker */}
+                  {/* Foreground marker (2.5m, y=0.25m) */}
                   <circle
                     cx={distToX(2.5)}
-                    cy={groundY - 4}
+                    cy={heightToY(0.25)}
                     r={4}
                     fill={fgPlane.isSharp ? '#15803D' : '#C8281E'}
                   />
-                  {/* Midground column */}
+                  {/* Midground column (12m, y=2.2m) */}
                   <rect
                     x={distToX(12) - 4}
-                    y={groundY - 36}
+                    y={heightToY(2.2)}
                     width={8}
-                    height={36}
+                    height={groundY - heightToY(2.2)}
                     fill={mgPlane.isSharp ? '#15803D' : '#94A3B8'}
                     fillOpacity={0.75}
                   />
-                  {/* Background Architectural Tower */}
+                  {/* Background Architectural Tower (45m, y=16m) */}
                   <rect
                     x={distToX(45) - 14}
-                    y={Math.max(24, heightToY(16))}
+                    y={Math.max(22, heightToY(16))}
                     width={28}
-                    height={groundY - Math.max(24, heightToY(16))}
+                    height={groundY - Math.max(22, heightToY(16))}
                     fill={bgPlane.isSharp ? '#15803D' : '#94A3B8'}
                     fillOpacity={0.45}
                     stroke={bgPlane.isSharp ? '#15803D' : '#525866'}
@@ -678,7 +688,7 @@ export const DepthOfFieldPreviewSection: React.FC<DepthOfFieldPreviewSectionProp
                   />
                   <text
                     x={distToX(45)}
-                    y={Math.max(20, heightToY(16) - 6)}
+                    y={Math.max(16, heightToY(16) - 6)}
                     textAnchor="middle"
                     fontSize="9.5"
                     fill="#111315"
