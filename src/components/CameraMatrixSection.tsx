@@ -7,8 +7,10 @@ import {
   SlidersHorizontal,
   ShieldCheck,
   FileImage,
+  Search,
 } from 'lucide-react';
 import {
+  BACKENDS,
   BackendId,
   BOARD_ECOSYSTEMS,
   BrandId,
@@ -25,11 +27,26 @@ import {
 import {
   ALL_CAMERA_OFFICIAL_LENS_CHARTS,
   ChartCellStatus,
+  getOfficialChartLensXianyuPrice,
+  OfficialChartLensRow,
 } from '../data/officialLensCharts';
+import { CustomPreviewLens, RigAssemblyVisualizer } from './RigAssemblyVisualizer';
+
+export type MatrixSubTab =
+  | 'official-charts'
+  | 'official-lenses'
+  | 'pico-hc-hcd'
+  | 'pico-m645'
+  | 'cameras'
+  | 'boards';
 
 interface CameraMatrixSectionProps {
   selectedBackendId: BackendId;
   selectedCameraId: string;
+  activeSubTab?: MatrixSubTab;
+  onChangeSubTab?: (tab: MatrixSubTab) => void;
+  selectedChartCameraId?: string;
+  onChangeChartCameraId?: (cameraId: string) => void;
   onLoadCameraToRig: (cameraId: string) => void;
   onLoadOfficialRig: (
     cameraId: string,
@@ -67,6 +84,10 @@ const BOARD_STANDARD_NAMES: Record<string, string> = {
 export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
   selectedBackendId,
   selectedCameraId,
+  activeSubTab: controlledSubTab,
+  onChangeSubTab,
+  selectedChartCameraId: controlledChartCameraId,
+  onChangeChartCameraId,
   onLoadCameraToRig,
   onLoadOfficialRig,
 }) => {
@@ -79,11 +100,20 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
     'arca-pico',
     'linhof-techno',
   ]);
-  const [activeSubTab, setActiveSubTab] = useState<
-    'official-charts' | 'official-lenses' | 'pico-hc-hcd' | 'pico-m645' | 'cameras' | 'boards'
-  >('official-charts');
-  const [selectedChartCameraId, setSelectedChartCameraId] = useState<string>('arca-pico');
+  const [internalSubTab, setInternalSubTab] = useState<MatrixSubTab>('official-charts');
+  const [internalChartCameraId, setInternalChartCameraId] = useState<string>('arca-pico');
+  const activeSubTab = controlledSubTab ?? internalSubTab;
+  const setActiveSubTab = (tab: MatrixSubTab) => {
+    setInternalSubTab(tab);
+    onChangeSubTab?.(tab);
+  };
+  const selectedChartCameraId = controlledChartCameraId ?? internalChartCameraId;
+  const setSelectedChartCameraId = (id: string) => {
+    setInternalChartCameraId(id);
+    onChangeChartCameraId?.(id);
+  };
   const [chartGroupFilter, setChartGroupFilter] = useState<string>('ALL');
+  const [chartSearchQuery, setChartSearchQuery] = useState<string>('');
   const [showPicoReferenceImg, setShowPicoReferenceImg] = useState<boolean>(false);
   const [picoSeriesFilter, setPicoSeriesFilter] = useState<'ALL' | 'HC' | 'HCD'>('ALL');
   const [picoTypeFilter, setPicoTypeFilter] = useState<'ALL' | 'prime' | 'zoom'>('ALL');
@@ -92,12 +122,22 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
     'ALL' | 'blue-ring-ls' | 'mamiya-afd' | 'mamiya-mf'
   >('ALL');
   const [m645TypeFilter, setM645TypeFilter] = useState<'ALL' | 'prime' | 'zoom'>('ALL');
-  const [m645Sort, setM645Sort] = useState<'default' | 'ic-desc' | 'weight-asc'>('default');
+  const [m645Sort, setM645Sort] = useState<
+    'default' | 'ic-desc' | 'price-asc' | 'price-desc' | 'weight-asc'
+  >('default');
   const [officialBackendView, setOfficialBackendView] = useState<BackendId>(selectedBackendId);
   const [inspectedCell, setInspectedCell] = useState<{ cameraId: string; lensId: string }>({
     cameraId: 'arca-pico',
     lensId: 'schneider-47-xl',
   });
+
+  const [chartPreviewRow, setChartPreviewRow] = useState<OfficialChartLensRow | null>(null);
+  const [selectedHcPreviewId, setSelectedHcPreviewId] = useState<string>(
+    PICO_HASSELBLAD_H_LENSES[0]?.id ?? ''
+  );
+  const [selectedM645PreviewId, setSelectedM645PreviewId] = useState<string>(
+    PICO_M645_LENSES[2]?.id ?? PICO_M645_LENSES[0]?.id ?? ''
+  );
 
   const activeOfficialChart = useMemo(
     () =>
@@ -105,6 +145,64 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
       ALL_CAMERA_OFFICIAL_LENS_CHARTS[0],
     [selectedChartCameraId]
   );
+
+  const activeChartCamera = useMemo(
+    () => CAMERAS.find((c) => c.id === activeOfficialChart.cameraId) ?? CAMERAS[0],
+    [activeOfficialChart.cameraId]
+  );
+
+  const activeBackendObj = useMemo(
+    () => BACKENDS.find((b) => b.id === selectedBackendId) ?? BACKENDS[0],
+    [selectedBackendId]
+  );
+
+  const picoCameraObj = useMemo(
+    () => CAMERAS.find((c) => c.id === 'arca-pico') ?? CAMERAS[0],
+    []
+  );
+
+  const buildCustomPreviewFromChartRow = (row: OfficialChartLensRow | null): CustomPreviewLens | null => {
+    if (!row) return null;
+    if (row.configuratorLensId) {
+      const matched = LENSES.find((l) => l.id === row.configuratorLensId);
+      if (matched) {
+        return {
+          id: matched.id,
+          name: matched.name,
+          shortName: matched.shortName,
+          focalLengthMm: matched.focalLengthMm,
+          flangeFocalDistanceMm: matched.flangeFocalDistanceMm,
+          imageCircleMm: matched.imageCircleMm,
+          mountStyle: matched.brand === 'Canon' ? 'canon-tse' : 'copal0',
+          isBulbous: matched.id === 'canon-tse-17',
+          isFlaredWide: matched.id === 'schneider-38-xl' || matched.id === 'schneider-35-xl',
+        };
+      }
+    }
+    const focalMatch = row.lensName.match(/(\d+(?:\.\d+)?)\s*mm/i) ?? row.lensName.match(/\b(\d{2,3})\b/);
+    const focal = focalMatch ? Math.round(parseFloat(focalMatch[1])) : 50;
+    const lower = `${row.lensGroup} ${row.lensName}`.toLowerCase();
+    const isCanon = lower.includes('canon') || lower.includes('ts-e');
+    const isPhase = lower.includes('phase') || lower.includes('mamiya') || lower.includes('蓝圈');
+    const isHc = lower.includes('hasselblad') || lower.includes('hc');
+    return {
+      id: `chart-${row.lensName}`,
+      name: row.lensName,
+      shortName: row.lensName,
+      focalLengthMm: focal,
+      flangeFocalDistanceMm: isCanon ? 44 : isPhase ? 63.3 : isHc ? 61.6 : Math.max(40, Math.round(focal * 0.95)),
+      imageCircleMm: isCanon ? 67.2 : focal <= 40 ? 90 : 100,
+      mountStyle: isCanon
+        ? 'canon-tse'
+        : isPhase
+        ? 'phaseone-m645'
+        : isHc
+        ? 'hasselblad-hc'
+        : 'copal0',
+      isBulbous: isCanon && focal <= 17,
+      isFlaredWide: !isCanon && focal <= 38,
+    };
+  };
 
   const chartLensGroups = useMemo(() => {
     const groups = Array.from(new Set(activeOfficialChart.rows.map((r) => r.lensGroup)));
@@ -183,7 +281,7 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
 
   return (
     <section id="matrix" className="border-b border-[#DEE2E6] bg-white">
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-10 sm:py-14">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-5 md:py-14">
         {/* Section Heading + Sub-View Switcher */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 sm:pb-8 border-b border-[#DEE2E6]">
           <div className="space-y-2 max-w-2xl">
@@ -198,66 +296,66 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
             </p>
           </div>
 
-          <div className="flex md:inline-flex flex-nowrap md:flex-wrap overflow-x-auto touch-scroll-x max-w-full p-1 bg-[#F1F3F5] border border-[#DEE2E6] rounded-[3px] shrink-0 self-stretch md:self-auto">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:inline-flex md:flex-wrap gap-1 md:gap-0 p-1 bg-[#F1F3F5] border border-[#DEE2E6] rounded-[3px] shrink-0 self-stretch md:self-auto">
             <button
               type="button"
               onClick={() => setActiveSubTab('official-charts')}
-              className={`px-3.5 py-2 text-xs font-medium rounded-[2px] transition-colors duration-150 whitespace-nowrap shrink-0 ${
+              className={`min-h-[40px] md:min-h-0 px-3 py-2 text-xs font-medium rounded-[2px] transition-colors duration-150 whitespace-nowrap shrink-0 text-center ${
                 activeSubTab === 'official-charts'
                   ? 'bg-white text-[#111315] border border-[#DEE2E6]'
                   : 'text-[#525866] hover:text-[#111315] border border-transparent'
               }`}
             >
-              单机官方镜头清单 (12 机型)
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveSubTab('official-lenses')}
-              className={`px-3.5 py-2 text-xs font-medium rounded-[2px] transition-colors duration-150 whitespace-nowrap shrink-0 ${
-                activeSubTab === 'official-lenses'
-                  ? 'bg-white text-[#111315] border border-[#DEE2E6]'
-                  : 'text-[#525866] hover:text-[#111315] border border-transparent'
-              }`}
-            >
-              12×8 核心镜头对比表
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveSubTab('pico-hc-hcd')}
-              className={`px-3.5 py-2 text-xs font-medium rounded-[2px] transition-colors duration-150 whitespace-nowrap shrink-0 ${
-                activeSubTab === 'pico-hc-hcd'
-                  ? 'bg-white text-[#111315] border border-[#DEE2E6]'
-                  : 'text-[#525866] hover:text-[#111315] border border-transparent'
-              }`}
-            >
-              Pico · 哈苏 HC/HCD 报价 (12)
+              官方镜头清单 (12)
             </button>
             <button
               type="button"
               onClick={() => setActiveSubTab('pico-m645')}
-              className={`px-3.5 py-2 text-xs font-medium rounded-[2px] transition-colors duration-150 whitespace-nowrap shrink-0 ${
+              className={`min-h-[40px] md:min-h-0 px-3 py-2 text-xs font-medium rounded-[2px] transition-colors duration-150 whitespace-nowrap shrink-0 text-center ${
                 activeSubTab === 'pico-m645'
                   ? 'bg-white text-[#111315] border border-[#DEE2E6]'
                   : 'text-[#525866] hover:text-[#111315] border border-transparent'
               }`}
             >
-              Pico · 飞思/玛米亚 M645 (22)
+              Pico · 飞思/玛米亚 (22)
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveSubTab('pico-hc-hcd')}
+              className={`min-h-[40px] md:min-h-0 px-3 py-2 text-xs font-medium rounded-[2px] transition-colors duration-150 whitespace-nowrap shrink-0 text-center ${
+                activeSubTab === 'pico-hc-hcd'
+                  ? 'bg-white text-[#111315] border border-[#DEE2E6]'
+                  : 'text-[#525866] hover:text-[#111315] border border-transparent'
+              }`}
+            >
+              Pico · 哈苏报价 (12)
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveSubTab('official-lenses')}
+              className={`min-h-[40px] md:min-h-0 px-3 py-2 text-xs font-medium rounded-[2px] transition-colors duration-150 whitespace-nowrap shrink-0 text-center ${
+                activeSubTab === 'official-lenses'
+                  ? 'bg-white text-[#111315] border border-[#DEE2E6]'
+                  : 'text-[#525866] hover:text-[#111315] border border-transparent'
+              }`}
+            >
+              12×8 核心对比
             </button>
             <button
               type="button"
               onClick={() => setActiveSubTab('cameras')}
-              className={`px-3.5 py-2 text-xs font-medium rounded-[2px] transition-colors duration-150 whitespace-nowrap shrink-0 ${
+              className={`min-h-[40px] md:min-h-0 px-3 py-2 text-xs font-medium rounded-[2px] transition-colors duration-150 whitespace-nowrap shrink-0 text-center ${
                 activeSubTab === 'cameras'
                   ? 'bg-white text-[#111315] border border-[#DEE2E6]'
                   : 'text-[#525866] hover:text-[#111315] border border-transparent'
               }`}
             >
-              12 款机身参数矩阵
+              12 款机身参数
             </button>
             <button
               type="button"
               onClick={() => setActiveSubTab('boards')}
-              className={`px-3.5 py-2 text-xs font-medium rounded-[2px] transition-colors duration-150 whitespace-nowrap shrink-0 ${
+              className={`min-h-[40px] md:min-h-0 px-3 py-2 text-xs font-medium rounded-[2px] transition-colors duration-150 whitespace-nowrap shrink-0 text-center ${
                 activeSubTab === 'boards'
                   ? 'bg-white text-[#111315] border border-[#DEE2E6]'
                   : 'text-[#525866] hover:text-[#111315] border border-transparent'
@@ -295,6 +393,7 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
                       onClick={() => {
                         setSelectedChartCameraId(chart.cameraId);
                         setChartGroupFilter('ALL');
+                        setChartPreviewRow(null);
                       }}
                       className={`px-3 py-2 text-left border rounded-[2px] transition-colors duration-150 ${
                         isActive
@@ -392,6 +491,50 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
               )}
             </div>
 
+            {/* Live Paired Camera + Lens Preview for Selected Official Chart Camera */}
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-semibold text-[#111315]">
+                  当前选定机身与镜头实时合体预览（点击下方任意镜头行即可实时换镜预览）：
+                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {activeOfficialChart.rows.slice(0, 5).map((r, i) => {
+                    const isPicked =
+                      (chartPreviewRow?.lensName ?? activeOfficialChart.rows[0]?.lensName) ===
+                      r.lensName;
+                    return (
+                      <button
+                        key={`quick-prev-${i}`}
+                        type="button"
+                        onClick={() => setChartPreviewRow(r)}
+                        className={`px-2 py-1 text-[11px] border rounded-[2px] transition-colors ${
+                          isPicked
+                            ? 'bg-[#111315] text-white border-[#111315]'
+                            : 'bg-white text-[#525866] border-[#DEE2E6] hover:border-[#111315] hover:text-[#111315]'
+                        }`}
+                      >
+                        {r.lensName}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+              <RigAssemblyVisualizer
+                camera={activeChartCamera}
+                backend={activeBackendObj}
+                lens={LENSES[4]}
+                customLens={buildCustomPreviewFromChartRow(
+                  chartPreviewRow ?? activeOfficialChart.rows[0] ?? null
+                )}
+                hasInterference={
+                  selectedBackendId === 'x2d100c' &&
+                  (chartPreviewRow ?? activeOfficialChart.rows[0])?.hbdX === 'X'
+                }
+                interferenceBadge="该组合 X2D 100C 官方不支持"
+                compact
+              />
+            </div>
+
             {/* Lens Group Filter Bar */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="inline-flex flex-wrap p-1 bg-[#F1F3F5] border border-[#DEE2E6] rounded-[3px]">
@@ -442,81 +585,214 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
               )}
             </div>
 
-            {/* Official Chart Table */}
-            <p className="md:hidden text-[11px] text-[#525866] tabular-nums-mono">
-              ← 左右滑动表格查看完整后端状态与原厂接板备注 →
-            </p>
-            <div className="border border-[#DEE2E6] overflow-x-auto touch-scroll-x bg-white">
-              <table className="w-full text-left border-collapse min-w-[960px]">
-                <thead>
-                  <tr className="bg-[#F1F3F5] border-b border-[#DEE2E6] text-[11px] font-medium text-[#525866]">
-                    <th className="py-3 px-4 w-[160px]">镜头系列</th>
-                    <th className="py-3 px-4 w-[240px]">镜头型号</th>
-                    <th className="py-3 px-4 text-center w-[190px]">
-                      {activeOfficialChart.hbdVLabel}
-                    </th>
-                    <th className="py-3 px-4 text-center w-[190px]">
-                      {activeOfficialChart.hbdXLabel}
-                    </th>
-                    <th className="py-3 px-4">接板型号 / 广角皮腔与实测备注</th>
-                    <th className="py-3 px-4 text-right w-[120px]">联动校验</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#DEE2E6] text-xs">
-                  {activeOfficialChart.rows
-                    .filter(
-                      (row) => chartGroupFilter === 'ALL' || row.lensGroup === chartGroupFilter
-                    )
-                    .map((row, idx) => (
-                      <tr key={`${row.lensGroup}-${row.lensName}-${idx}`} className="hover:bg-[#F8F9FA]">
-                        <td className="py-3 px-4 text-[#525866] font-medium whitespace-nowrap">
-                          {row.lensGroup}
-                        </td>
-                        <td className="py-3 px-4 font-semibold text-[#111315] whitespace-nowrap">
-                          {row.lensName}
-                        </td>
-                        <td className="py-3 px-4 text-center whitespace-nowrap">
-                          {renderChartBadge(row.hbdV)}
-                        </td>
-                        <td className="py-3 px-4 text-center whitespace-nowrap">
-                          {renderChartBadge(row.hbdX)}
-                        </td>
-                        <td className="py-3 px-4 text-[#525866] leading-relaxed">
-                          {row.boardOrNote}
-                        </td>
-                        <td className="py-3 px-4 text-right whitespace-nowrap">
-                          {row.configuratorLensId ? (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const useX2d =
-                                  selectedBackendId === 'x2d100c' && row.hbdX !== 'X';
-                                const targetBackend: BackendId = useX2d ? 'x2d100c' : 'cfv100c';
-                                const targetBoard =
-                                  (targetBackend === 'x2d100c'
-                                    ? row.recommendedBoardIdX
-                                    : row.recommendedBoardIdV) ?? '';
-                                onLoadOfficialRig(
-                                  activeOfficialChart.cameraId,
-                                  targetBackend,
-                                  row.configuratorLensId!,
-                                  targetBoard
-                                );
-                              }}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium bg-white border border-[#DEE2E6] text-[#111315] hover:border-[#111315] rounded-[2px] transition-colors"
-                            >
-                              <span>载入校验</span>
-                              <ArrowRight className="w-3 h-3" aria-hidden="true" />
-                            </button>
-                          ) : (
-                            <span className="text-[11px] text-[#868E96]">扩展参考</span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                </tbody>
-              </table>
+            {/* Quick Lens Search inside Active Official Chart */}
+            <div className="relative max-w-md">
+              <Search
+                className="w-3.5 h-3.5 text-[#525866] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={chartSearchQuery}
+                onChange={(e) => setChartSearchQuery(e.target.value)}
+                placeholder={`筛选 ${activeOfficialChart.cameraName} 清单中的镜头（如 38 / 47 / 90 / HR）`}
+                className="w-full h-10 pl-9 pr-3 text-xs bg-white text-[#111315] placeholder:text-[#868E96] border border-[#DEE2E6] focus:border-[#111315] rounded-[3px] focus:outline-none"
+              />
             </div>
+
+            {(() => {
+              const q = chartSearchQuery.trim().toLowerCase();
+              const visibleRows = activeOfficialChart.rows.filter((row) => {
+                if (chartGroupFilter !== 'ALL' && row.lensGroup !== chartGroupFilter) return false;
+                if (
+                  q &&
+                  !`${row.lensGroup} ${row.lensName} ${row.boardOrNote}`.toLowerCase().includes(q)
+                ) {
+                  return false;
+                }
+                return true;
+              });
+
+              return (
+                <>
+                  {/* Mobile Native Card List (Zero Horizontal Scrolling) */}
+                  <div className="md:hidden space-y-2.5">
+                    {visibleRows.map((row, idx) => {
+                      const isPreviewed =
+                        (chartPreviewRow?.lensName ?? activeOfficialChart.rows[0]?.lensName) ===
+                        row.lensName;
+                      const quote = getOfficialChartLensXianyuPrice(row.lensGroup, row.lensName);
+                      return (
+                      <div
+                        key={`m-${row.lensGroup}-${row.lensName}-${idx}`}
+                        onClick={() => setChartPreviewRow(row)}
+                        className={`bg-white border p-3.5 space-y-2.5 cursor-pointer transition-colors ${
+                          isPreviewed ? 'border-[#1D4ED8] bg-[#1D4ED8]/[0.03]' : 'border-[#DEE2E6]'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <div className="text-[10px] font-medium text-[#525866]">
+                              {row.lensGroup}
+                            </div>
+                            <div className="text-sm font-bold text-[#111315] mt-0.5">
+                              {row.lensName}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="bg-[#F8F9FA] border border-[#DEE2E6] px-2.5 py-2 space-y-0.5">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <span className="text-[10px] text-[#525866]">闲鱼二手参考价</span>
+                            <span className="text-xs font-bold tabular-nums-mono text-[#C8281E]">
+                              {quote.label}
+                            </span>
+                          </div>
+                          <p className="text-[10px] text-[#525866] leading-snug">{quote.note}</p>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2 pt-1">
+                          <div className="bg-[#F8F9FA] border border-[#DEE2E6] px-2.5 py-2 flex items-center justify-between gap-1">
+                            <span className="text-[10px] text-[#525866]">CFV (HBD-V)</span>
+                            {renderChartBadge(row.hbdV)}
+                          </div>
+                          <div className="bg-[#F8F9FA] border border-[#DEE2E6] px-2.5 py-2 flex items-center justify-between gap-1">
+                            <span className="text-[10px] text-[#525866]">X2D (HBD-X)</span>
+                            {renderChartBadge(row.hbdX)}
+                          </div>
+                        </div>
+
+                        <p className="text-xs text-[#525866] leading-relaxed">{row.boardOrNote}</p>
+
+                        {row.configuratorLensId && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const useX2d =
+                                selectedBackendId === 'x2d100c' && row.hbdX !== 'X';
+                              const targetBackend: BackendId = useX2d ? 'x2d100c' : 'cfv100c';
+                              const targetBoard =
+                                (targetBackend === 'x2d100c'
+                                  ? row.recommendedBoardIdX
+                                  : row.recommendedBoardIdV) ?? '';
+                              onLoadOfficialRig(
+                                activeOfficialChart.cameraId,
+                                targetBackend,
+                                row.configuratorLensId!,
+                                targetBoard
+                              );
+                            }}
+                            className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold bg-[#111315] text-white active:bg-[#C8281E] rounded-[3px]"
+                          >
+                            <span>载入装机校验</span>
+                            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+                      );
+                    })}
+                    {visibleRows.length === 0 && (
+                      <div className="bg-white border border-[#DEE2E6] p-6 text-center text-xs text-[#525866]">
+                        当前筛选条件下无匹配镜头条目。
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Desktop Official Chart Table */}
+                  <div className="hidden md:block border border-[#DEE2E6] overflow-x-auto touch-scroll-x bg-white">
+                    <table className="w-full text-left border-collapse min-w-[1140px]">
+                      <thead>
+                        <tr className="bg-[#F1F3F5] border-b border-[#DEE2E6] text-[11px] font-medium text-[#525866]">
+                          <th className="py-3 px-4 w-[145px]">镜头系列</th>
+                          <th className="py-3 px-4 w-[225px]">镜头型号</th>
+                          <th className="py-3 px-3 text-center w-[155px]">
+                            {activeOfficialChart.hbdVLabel}
+                          </th>
+                          <th className="py-3 px-3 text-center w-[155px]">
+                            {activeOfficialChart.hbdXLabel}
+                          </th>
+                          <th className="py-3 px-4 w-[205px]">闲鱼二手参考价 (RMB)</th>
+                          <th className="py-3 px-4">接板型号 / 广角皮腔与实测备注</th>
+                          <th className="py-3 px-4 text-right w-[110px]">联动校验</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#DEE2E6] text-xs">
+                        {visibleRows.map((row, idx) => {
+                          const isPreviewed =
+                            (chartPreviewRow?.lensName ?? activeOfficialChart.rows[0]?.lensName) ===
+                            row.lensName;
+                          const quote = getOfficialChartLensXianyuPrice(
+                            row.lensGroup,
+                            row.lensName
+                          );
+                          return (
+                          <tr
+                            key={`${row.lensGroup}-${row.lensName}-${idx}`}
+                            onClick={() => setChartPreviewRow(row)}
+                            className={`cursor-pointer transition-colors align-top ${
+                              isPreviewed ? 'bg-[#1D4ED8]/[0.05]' : 'hover:bg-[#F8F9FA]'
+                            }`}
+                          >
+                            <td className="py-3 px-4 text-[#525866] font-medium whitespace-nowrap">
+                              {row.lensGroup}
+                            </td>
+                            <td className="py-3 px-4 font-semibold text-[#111315] whitespace-nowrap">
+                              {row.lensName}
+                            </td>
+                            <td className="py-3 px-3 text-center whitespace-nowrap">
+                              {renderChartBadge(row.hbdV)}
+                            </td>
+                            <td className="py-3 px-3 text-center whitespace-nowrap">
+                              {renderChartBadge(row.hbdX)}
+                            </td>
+                            <td className="py-3 px-4">
+                              <div className="font-bold tabular-nums-mono text-[#C8281E] whitespace-nowrap">
+                                {quote.label}
+                              </div>
+                              <div className="text-[11px] text-[#525866] mt-0.5 leading-snug">
+                                {quote.note}
+                              </div>
+                            </td>
+                            <td className="py-3 px-4 text-[#525866] leading-relaxed">
+                              {row.boardOrNote}
+                            </td>
+                            <td className="py-3 px-4 text-right whitespace-nowrap">
+                              {row.configuratorLensId ? (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const useX2d =
+                                      selectedBackendId === 'x2d100c' && row.hbdX !== 'X';
+                                    const targetBackend: BackendId = useX2d ? 'x2d100c' : 'cfv100c';
+                                    const targetBoard =
+                                      (targetBackend === 'x2d100c'
+                                        ? row.recommendedBoardIdX
+                                        : row.recommendedBoardIdV) ?? '';
+                                    onLoadOfficialRig(
+                                      activeOfficialChart.cameraId,
+                                      targetBackend,
+                                      row.configuratorLensId!,
+                                      targetBoard
+                                    );
+                                  }}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium bg-white border border-[#DEE2E6] text-[#111315] hover:border-[#111315] rounded-[2px] transition-colors"
+                                >
+                                  <span>载入校验</span>
+                                  <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                                </button>
+                              ) : (
+                                <span className="text-[11px] text-[#868E96]">扩展参考</span>
+                              )}
+                            </td>
+                          </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              );
+            })()}
           </div>
         ) : activeSubTab === 'pico-hc-hcd' ? (
           /* Sub-View: Arca-Swiss Pico Official Hasselblad HC / HCD Compatibility List */
@@ -641,98 +917,220 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
               </button>
             </div>
 
-            {/* 12 Official Hasselblad HC / HCD Lenses Table with Xianyu Secondhand Prices */}
-            <p className="md:hidden text-[11px] text-[#525866] tabular-nums-mono">
-              ← 左右滑动查看像场覆盖、闲鱼报价与移轴余量 →
-            </p>
-            <div className="border border-[#DEE2E6] overflow-x-auto touch-scroll-x bg-white">
-              <table className="w-full text-left border-collapse min-w-[1220px]">
-                <thead>
-                  <tr className="bg-[#F1F3F5] border-b border-[#DEE2E6] text-[11px] font-medium text-[#525866]">
-                    <th className="py-3 px-4">官方适配镜头型号</th>
-                    <th className="py-3 px-3 text-center">系列 / 类型</th>
-                    <th className="py-3 px-3">等效 35mm</th>
-                    <th className="py-3 px-3">像场覆盖基准</th>
-                    <th className="py-3 px-3">闲鱼二手参考价 (RMB)</th>
-                    <th className="py-3 px-3 text-right">镜重</th>
-                    <th className="py-3 px-3">CFV / X2D 兼容</th>
-                    <th className="py-3 px-4">Pico 建筑实拍与移轴余量说明</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#DEE2E6] text-xs">
-                  {PICO_HASSELBLAD_H_LENSES.filter((item) => {
-                    if (picoSeriesFilter !== 'ALL' && item.series !== picoSeriesFilter) return false;
-                    if (picoTypeFilter !== 'ALL' && item.type !== picoTypeFilter) return false;
-                    return true;
-                  })
-                    .slice()
-                    .sort((a, b) => {
-                      if (picoPriceSort === 'price-asc') return a.xianyuPriceMinRmb - b.xianyuPriceMinRmb;
-                      if (picoPriceSort === 'price-desc') return b.xianyuPriceMaxRmb - a.xianyuPriceMaxRmb;
-                      return 0;
-                    })
-                    .map((item) => (
-                      <tr key={item.id} className="hover:bg-[#F8F9FA] align-top">
-                        <td className="py-3.5 px-4 whitespace-nowrap">
-                          <div className="font-semibold text-sm text-[#111315]">{item.model}</div>
-                          <div className="tabular-nums-mono text-[11px] text-[#525866] mt-0.5">
-                            H 卡口 FFD {item.flangeFocalDistanceMm} mm · 接板 010909 + 010500
-                          </div>
-                        </td>
-                        <td className="py-3.5 px-3 text-center whitespace-nowrap">
-                          <div
-                            className={`font-bold tabular-nums-mono ${
-                              item.series === 'HC' ? 'text-[#15803D]' : 'text-[#1D4ED8]'
-                            }`}
-                          >
-                            {item.series}
-                          </div>
-                          <div className="text-[11px] text-[#525866] mt-0.5">
-                            {item.type === 'prime' ? '定焦' : '变焦'}
-                          </div>
-                        </td>
-                        <td className="py-3.5 px-3 whitespace-nowrap tabular-nums-mono text-[#111315]">
-                          <div className="font-medium">{item.equiv35mmLabel}</div>
-                          <div className="text-[11px] text-[#525866] mt-0.5">{item.maxAperture}</div>
-                        </td>
-                        <td className="py-3.5 px-3 whitespace-nowrap">
-                          <div className="font-medium text-[#111315]">{item.approxImageCircleMm}</div>
-                          <div
-                            className={`text-[11px] mt-0.5 ${
-                              item.movementFreedom === 'full-645'
-                                ? 'text-[#15803D]'
-                                : 'text-[#B45309]'
-                            }`}
-                          >
-                            {item.designCoverage}
-                          </div>
-                        </td>
-                        <td className="py-3.5 px-3 whitespace-nowrap">
-                          <div className="font-bold tabular-nums-mono text-[#C8281E]">
-                            {item.xianyuPriceLabel}
-                          </div>
-                          <div className="text-[11px] text-[#525866] mt-0.5 max-w-[205px] whitespace-normal leading-snug">
-                            {item.xianyuPriceNote}
-                          </div>
-                        </td>
-                        <td className="py-3.5 px-3 text-right tabular-nums-mono whitespace-nowrap text-[#111315]">
-                          {item.weightGrams.toLocaleString()}{' '}
-                          <span className="text-[#525866]">g</span>
-                        </td>
-                        <td className="py-3.5 px-3 whitespace-nowrap">
-                          <div className="text-[#15803D] font-medium">{item.cfv100cStatus}</div>
-                          <div className="text-[#1D4ED8] font-medium mt-0.5">
-                            {item.x2d100cStatus}
-                          </div>
-                        </td>
-                        <td className="py-3.5 px-4 text-[#525866] leading-relaxed max-w-[330px]">
-                          {item.architecturalNote}
-                        </td>
-                      </tr>
+            {/* Live Paired Arca-Swiss Pico × Hasselblad HC/HCD Preview */}
+            {(() => {
+              const hcLens =
+                PICO_HASSELBLAD_H_LENSES.find((item) => item.id === selectedHcPreviewId) ??
+                PICO_HASSELBLAD_H_LENSES[0];
+              const focalMatch = hcLens.focalLengthLabel.match(/(\d+)/);
+              const focalMm = focalMatch ? parseInt(focalMatch[1], 10) : 80;
+              return (
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-xs font-semibold text-[#111315] mr-1">
+                      点击切换 Pico × 哈苏 HC/HCD 合体预览：
+                    </span>
+                    {PICO_HASSELBLAD_H_LENSES.map((item) => (
+                      <button
+                        key={`prev-hc-${item.id}`}
+                        type="button"
+                        onClick={() => setSelectedHcPreviewId(item.id)}
+                        className={`px-2 py-1 text-[11px] border rounded-[2px] transition-colors ${
+                          hcLens.id === item.id
+                            ? 'bg-[#111315] text-white border-[#111315]'
+                            : 'bg-white text-[#525866] border-[#DEE2E6] hover:border-[#111315]'
+                        }`}
+                      >
+                        {item.series} {item.focalLengthLabel}
+                      </button>
                     ))}
-                </tbody>
-              </table>
-            </div>
+                  </div>
+                  <RigAssemblyVisualizer
+                    camera={picoCameraObj}
+                    backend={activeBackendObj}
+                    lens={LENSES[4]}
+                    customLens={{
+                      id: hcLens.id,
+                      name: hcLens.model,
+                      shortName: hcLens.model,
+                      focalLengthMm: focalMm,
+                      flangeFocalDistanceMm: 61.6,
+                      imageCircleMm: 68,
+                      mountStyle: 'hasselblad-hc',
+                    }}
+                    totalWeightGrams={
+                      picoCameraObj.weightGrams + activeBackendObj.weightGrams + hcLens.weightGrams
+                    }
+                    compact
+                  />
+                </div>
+              );
+            })()}
+
+            {(() => {
+              const filteredHc = PICO_HASSELBLAD_H_LENSES.filter((item) => {
+                if (picoSeriesFilter !== 'ALL' && item.series !== picoSeriesFilter) return false;
+                if (picoTypeFilter !== 'ALL' && item.type !== picoTypeFilter) return false;
+                return true;
+              })
+                .slice()
+                .sort((a, b) => {
+                  if (picoPriceSort === 'price-asc') return a.xianyuPriceMinRmb - b.xianyuPriceMinRmb;
+                  if (picoPriceSort === 'price-desc') return b.xianyuPriceMaxRmb - a.xianyuPriceMaxRmb;
+                  return 0;
+                });
+
+              return (
+                <>
+                  {/* Mobile Native Cards for Hasselblad HC/HCD */}
+                  <div className="md:hidden space-y-3">
+                    {filteredHc.map((item) => (
+                      <div
+                        key={`m-hc-${item.id}`}
+                        className="bg-white border border-[#DEE2E6] p-4 space-y-3"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <div className="flex items-center gap-2 text-[11px]">
+                              <span
+                                className={`font-bold tabular-nums-mono ${
+                                  item.series === 'HC' ? 'text-[#15803D]' : 'text-[#1D4ED8]'
+                                }`}
+                              >
+                                {item.series}
+                              </span>
+                              <span className="text-[#525866]">·</span>
+                              <span className="text-[#525866]">
+                                {item.type === 'prime' ? '定焦' : '变焦'}
+                              </span>
+                              <span className="text-[#525866]">·</span>
+                              <span className="tabular-nums-mono text-[#525866]">
+                                {item.weightGrams} g
+                              </span>
+                            </div>
+                            <h4 className="text-sm font-bold text-[#111315] mt-0.5">
+                              {item.model}
+                            </h4>
+                          </div>
+                        </div>
+
+                        <div className="flex items-baseline justify-between gap-2 bg-[#F8F9FA] border border-[#DEE2E6] px-3 py-2">
+                          <span className="text-[11px] text-[#525866]">闲鱼二手参考价</span>
+                          <span className="text-sm font-bold tabular-nums-mono text-[#C8281E]">
+                            {item.xianyuPriceLabel}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-[#525866] -mt-1.5">{item.xianyuPriceNote}</p>
+
+                        <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#DEE2E6]/70 text-xs">
+                          <div>
+                            <div className="text-[10px] text-[#525866]">等效 35mm</div>
+                            <div className="font-semibold tabular-nums-mono text-[#111315]">
+                              {item.equiv35mmLabel}
+                            </div>
+                          </div>
+                          <div>
+                            <div className="text-[10px] text-[#525866]">像场覆盖</div>
+                            <div className="font-semibold tabular-nums-mono text-[#111315]">
+                              {item.approxImageCircleMm}
+                            </div>
+                          </div>
+                          <div>
+                            <div className="text-[10px] text-[#525866]">接板 / FFD</div>
+                            <div className="font-semibold tabular-nums-mono text-[#111315]">
+                              010909 · 61.6
+                            </div>
+                          </div>
+                        </div>
+
+                        <p className="text-xs text-[#525866] leading-relaxed pt-1 border-t border-[#DEE2E6]/70">
+                          {item.architecturalNote}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Desktop Table: 12 Official Hasselblad HC / HCD Lenses */}
+                  <div className="hidden md:block border border-[#DEE2E6] overflow-x-auto touch-scroll-x bg-white">
+                    <table className="w-full text-left border-collapse min-w-[1220px]">
+                      <thead>
+                        <tr className="bg-[#F1F3F5] border-b border-[#DEE2E6] text-[11px] font-medium text-[#525866]">
+                          <th className="py-3 px-4">官方适配镜头型号</th>
+                          <th className="py-3 px-3 text-center">系列 / 类型</th>
+                          <th className="py-3 px-3">等效 35mm</th>
+                          <th className="py-3 px-3">像场覆盖基准</th>
+                          <th className="py-3 px-3">闲鱼二手参考价 (RMB)</th>
+                          <th className="py-3 px-3 text-right">镜重</th>
+                          <th className="py-3 px-3">CFV / X2D 兼容</th>
+                          <th className="py-3 px-4">Pico 建筑实拍与移轴余量说明</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#DEE2E6] text-xs">
+                        {filteredHc.map((item) => (
+                          <tr key={item.id} className="hover:bg-[#F8F9FA] align-top">
+                            <td className="py-3.5 px-4 whitespace-nowrap">
+                              <div className="font-semibold text-sm text-[#111315]">{item.model}</div>
+                              <div className="tabular-nums-mono text-[11px] text-[#525866] mt-0.5">
+                                H 卡口 FFD {item.flangeFocalDistanceMm} mm · 接板 010909 + 010500
+                              </div>
+                            </td>
+                            <td className="py-3.5 px-3 text-center whitespace-nowrap">
+                              <div
+                                className={`font-bold tabular-nums-mono ${
+                                  item.series === 'HC' ? 'text-[#15803D]' : 'text-[#1D4ED8]'
+                                }`}
+                              >
+                                {item.series}
+                              </div>
+                              <div className="text-[11px] text-[#525866] mt-0.5">
+                                {item.type === 'prime' ? '定焦' : '变焦'}
+                              </div>
+                            </td>
+                            <td className="py-3.5 px-3 whitespace-nowrap tabular-nums-mono text-[#111315]">
+                              <div className="font-medium">{item.equiv35mmLabel}</div>
+                              <div className="text-[11px] text-[#525866] mt-0.5">{item.maxAperture}</div>
+                            </td>
+                            <td className="py-3.5 px-3 whitespace-nowrap">
+                              <div className="font-medium text-[#111315]">{item.approxImageCircleMm}</div>
+                              <div
+                                className={`text-[11px] mt-0.5 ${
+                                  item.movementFreedom === 'full-645'
+                                    ? 'text-[#15803D]'
+                                    : 'text-[#B45309]'
+                                }`}
+                              >
+                                {item.designCoverage}
+                              </div>
+                            </td>
+                            <td className="py-3.5 px-3 whitespace-nowrap">
+                              <div className="font-bold tabular-nums-mono text-[#C8281E]">
+                                {item.xianyuPriceLabel}
+                              </div>
+                              <div className="text-[11px] text-[#525866] mt-0.5 max-w-[205px] whitespace-normal leading-snug">
+                                {item.xianyuPriceNote}
+                              </div>
+                            </td>
+                            <td className="py-3.5 px-3 text-right tabular-nums-mono whitespace-nowrap text-[#111315]">
+                              {item.weightGrams.toLocaleString()}{' '}
+                              <span className="text-[#525866]">g</span>
+                            </td>
+                            <td className="py-3.5 px-3 whitespace-nowrap">
+                              <div className="text-[#15803D] font-medium">{item.cfv100cStatus}</div>
+                              <div className="text-[#1D4ED8] font-medium mt-0.5">
+                                {item.x2d100cStatus}
+                              </div>
+                            </td>
+                            <td className="py-3.5 px-4 text-[#525866] leading-relaxed max-w-[330px]">
+                              {item.architecturalNote}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              );
+            })()}
 
             {/* Xianyu Secondhand Market Price Drivers & Pico Buying Advisory */}
             <div className="border border-[#DEE2E6] bg-[#F8F9FA] p-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-[#525866] leading-relaxed">
@@ -850,17 +1248,26 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
                   ))}
                 </div>
 
-                <div className="inline-flex p-1 bg-[#F1F3F5] border border-[#DEE2E6] rounded-[3px]">
+                <div className="inline-flex flex-wrap p-1 bg-[#F1F3F5] border border-[#DEE2E6] rounded-[3px]">
                   {[
                     { value: 'default', label: '按系列焦段' },
                     { value: 'ic-desc', label: '成像圈 大→小' },
+                    { value: 'price-asc', label: '闲鱼价 低→高' },
+                    { value: 'price-desc', label: '闲鱼价 高→低' },
                     { value: 'weight-asc', label: '镜重 轻→重' },
                   ].map((item) => (
                     <button
                       key={item.value}
                       type="button"
                       onClick={() =>
-                        setM645Sort(item.value as 'default' | 'ic-desc' | 'weight-asc')
+                        setM645Sort(
+                          item.value as
+                            | 'default'
+                            | 'ic-desc'
+                            | 'price-asc'
+                            | 'price-desc'
+                            | 'weight-asc'
+                        )
                       }
                       className={`px-2.5 py-1.5 text-xs font-medium rounded-[2px] transition-colors whitespace-nowrap shrink-0 ${
                         m645Sort === item.value
@@ -884,38 +1291,76 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
               </button>
             </div>
 
-            {/* 22 Phase One / Mamiya 645 Lenses & Image Circles Table */}
-            <p className="md:hidden text-[11px] text-[#525866] tabular-nums-mono">
-              ← 左右滑动查看对应成像圈标尺与 44×33 安全移轴 →
-            </p>
-            <div className="border border-[#DEE2E6] overflow-x-auto touch-scroll-x bg-white">
-              <table className="w-full text-left border-collapse min-w-[1260px]">
-                <thead>
-                  <tr className="bg-[#F1F3F5] border-b border-[#DEE2E6] text-[11px] font-medium text-[#525866]">
-                    <th className="py-3 px-4">飞思 / 玛米亚 M645 适配镜头型号</th>
-                    <th className="py-3 px-3 text-center">系列 / 光圈控制</th>
-                    <th className="py-3 px-3">等效 35mm (44×33)</th>
-                    <th className="py-3 px-3">对应成像圈 (Ø mm)</th>
-                    <th className="py-3 px-3">44×33 安全移轴</th>
-                    <th className="py-3 px-3 text-right">镜重</th>
-                    <th className="py-3 px-3">CFV / X2D 兼容</th>
-                    <th className="py-3 px-4">Pico 建筑实拍与光学点评</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#DEE2E6] text-xs">
-                  {PICO_M645_LENSES.filter((item) => {
-                    if (m645SeriesFilter !== 'ALL' && item.series !== m645SeriesFilter) return false;
-                    if (m645TypeFilter !== 'ALL' && item.type !== m645TypeFilter) return false;
-                    return true;
-                  })
-                    .slice()
-                    .sort((a, b) => {
-                      if (m645Sort === 'ic-desc') return b.imageCircleMm - a.imageCircleMm;
-                      if (m645Sort === 'weight-asc') return a.weightGrams - b.weightGrams;
-                      return 0;
-                    })
-                    .map((item) => {
-                      // Gauge scale relative to 100mm full width; mark 54.8mm (44×33 diag) & 67.2mm (full 645 diag)
+            {/* Live Paired Arca-Swiss Pico × Phase One / Mamiya M645 Preview */}
+            {(() => {
+              const mLens =
+                PICO_M645_LENSES.find((item) => item.id === selectedM645PreviewId) ??
+                PICO_M645_LENSES[0];
+              const focalMatch = mLens.focalLengthLabel.match(/(\d+)/);
+              const focalMm = focalMatch ? parseInt(focalMatch[1], 10) : 55;
+              return (
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-xs font-semibold text-[#111315] mr-1">
+                      点击切换 Pico × 飞思/玛米亚合体预览：
+                    </span>
+                    {PICO_M645_LENSES.slice(0, 10).map((item) => (
+                      <button
+                        key={`prev-m645-${item.id}`}
+                        type="button"
+                        onClick={() => setSelectedM645PreviewId(item.id)}
+                        className={`px-2 py-1 text-[11px] border rounded-[2px] transition-colors ${
+                          mLens.id === item.id
+                            ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
+                            : 'bg-white text-[#525866] border-[#DEE2E6] hover:border-[#111315]'
+                        }`}
+                      >
+                        {item.focalLengthLabel}
+                      </button>
+                    ))}
+                  </div>
+                  <RigAssemblyVisualizer
+                    camera={picoCameraObj}
+                    backend={activeBackendObj}
+                    lens={LENSES[4]}
+                    customLens={{
+                      id: mLens.id,
+                      name: mLens.model,
+                      shortName: mLens.model,
+                      focalLengthMm: focalMm,
+                      flangeFocalDistanceMm: 63.3,
+                      imageCircleMm: mLens.imageCircleMm,
+                      mountStyle: 'phaseone-m645',
+                    }}
+                    totalWeightGrams={
+                      picoCameraObj.weightGrams + activeBackendObj.weightGrams + mLens.weightGrams
+                    }
+                    compact
+                  />
+                </div>
+              );
+            })()}
+
+            {(() => {
+              const filteredM645 = PICO_M645_LENSES.filter((item) => {
+                if (m645SeriesFilter !== 'ALL' && item.series !== m645SeriesFilter) return false;
+                if (m645TypeFilter !== 'ALL' && item.type !== m645TypeFilter) return false;
+                return true;
+              })
+                .slice()
+                .sort((a, b) => {
+                  if (m645Sort === 'ic-desc') return b.imageCircleMm - a.imageCircleMm;
+                  if (m645Sort === 'price-asc') return a.xianyuPriceMinRmb - b.xianyuPriceMinRmb;
+                  if (m645Sort === 'price-desc') return b.xianyuPriceMaxRmb - a.xianyuPriceMaxRmb;
+                  if (m645Sort === 'weight-asc') return a.weightGrams - b.weightGrams;
+                  return 0;
+                });
+
+              return (
+                <>
+                  {/* Mobile Native Cards for Phase One / Mamiya M645 */}
+                  <div className="md:hidden space-y-3">
+                    {filteredM645.map((item) => {
                       const barPct = Math.min(100, Math.round((item.imageCircleMm / 100) * 100));
                       const barColor =
                         item.coverageTier === 'generous-tele'
@@ -925,103 +1370,221 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
                           : 'bg-[#B45309]';
 
                       return (
-                        <tr key={item.id} className="hover:bg-[#F8F9FA] align-top">
-                          <td className="py-3.5 px-4 whitespace-nowrap">
-                            <div className="font-semibold text-sm text-[#111315]">{item.model}</div>
-                            <div className="tabular-nums-mono text-[11px] text-[#525866] mt-0.5">
-                              M645 FFD {item.flangeFocalDistanceMm.toFixed(1)} mm ·{' '}
-                              {item.apertureControl === 'electronic-010500'
-                                ? '接板 010915 + 控制盒 010500'
-                                : '接板 010915（直调机械光圈环）'}
+                        <div
+                          key={`m-m645-${item.id}`}
+                          className="bg-white border border-[#DEE2E6] p-4 space-y-3"
+                        >
+                          <div>
+                            <div className="flex items-center justify-between gap-2 text-[11px]">
+                              <span
+                                className={`font-bold ${
+                                  item.series === 'blue-ring-ls'
+                                    ? 'text-[#1D4ED8]'
+                                    : item.series === 'mamiya-afd'
+                                    ? 'text-[#111315]'
+                                    : 'text-[#15803D]'
+                                }`}
+                              >
+                                {item.seriesLabel} ·{' '}
+                                {item.apertureControl === 'electronic-010500'
+                                  ? '电子光圈 010915+010500'
+                                  : '机械环 010915'}
+                              </span>
+                              <span className="tabular-nums-mono text-[#525866]">
+                                {item.weightGrams} g
+                              </span>
                             </div>
-                          </td>
-                          <td className="py-3.5 px-3 text-center whitespace-nowrap">
-                            <div
-                              className={`font-bold ${
-                                item.series === 'blue-ring-ls'
-                                  ? 'text-[#1D4ED8]'
-                                  : item.series === 'mamiya-afd'
-                                  ? 'text-[#111315]'
-                                  : 'text-[#15803D]'
-                              }`}
-                            >
-                              {item.seriesLabel}
+                            <h4 className="text-sm font-bold text-[#111315] mt-0.5">
+                              {item.model}
+                            </h4>
+                          </div>
+
+                          {/* Xianyu Secondary-Market Price Strip */}
+                          <div className="flex items-baseline justify-between gap-2 bg-[#F8F9FA] border border-[#DEE2E6] px-3 py-2">
+                            <span className="text-[11px] text-[#525866]">闲鱼二手参考价</span>
+                            <span className="text-sm font-bold tabular-nums-mono text-[#C8281E]">
+                              {item.xianyuPriceLabel}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-[#525866] -mt-1.5">{item.xianyuPriceNote}</p>
+
+                          {/* Visual Image Circle Gauge */}
+                          <div className="bg-[#F8F9FA] border border-[#DEE2E6] p-2.5 space-y-1.5">
+                            <div className="flex items-baseline justify-between gap-2 text-xs">
+                              <span className="font-bold tabular-nums-mono text-[#111315]">
+                                成像圈 {item.imageCircleLabel}
+                              </span>
+                              <span
+                                className={`font-bold tabular-nums-mono ${
+                                  item.coverageTier === 'generous-tele'
+                                    ? 'text-[#15803D]'
+                                    : item.coverageTier === 'standard-645'
+                                    ? 'text-[#1D4ED8]'
+                                    : 'text-[#B45309]'
+                                }`}
+                              >
+                                移轴 {item.safeShift4433Label}
+                              </span>
                             </div>
-                            <div className="text-[11px] text-[#525866] mt-0.5">
-                              {item.apertureControl === 'electronic-010500'
-                                ? '电子光圈'
-                                : '机械光圈环'}
-                            </div>
-                          </td>
-                          <td className="py-3.5 px-3 whitespace-nowrap tabular-nums-mono text-[#111315]">
-                            <div className="font-medium">{item.equiv35mmLabel}</div>
-                            <div className="text-[11px] text-[#525866] mt-0.5">
-                              {item.maxAperture} · {item.type === 'prime' ? '定焦' : '变焦'}
-                            </div>
-                          </td>
-                          <td className="py-3.5 px-3 whitespace-nowrap min-w-[185px]">
-                            <div className="font-bold tabular-nums-mono text-[#111315]">
-                              {item.imageCircleLabel}
-                            </div>
-                            <div className="mt-1.5 relative h-2 bg-[#F1F3F5] border border-[#DEE2E6] overflow-hidden">
-                              <div
-                                className={`h-full ${barColor}`}
-                                style={{ width: `${barPct}%` }}
-                              />
-                              {/* 54.8mm 44×33 sensor diagonal reference tick */}
+                            <div className="relative h-2 bg-white border border-[#DEE2E6] overflow-hidden">
+                              <div className={`h-full ${barColor}`} style={{ width: `${barPct}%` }} />
                               <div
                                 className="absolute top-0 bottom-0 w-px bg-[#111315]/70"
                                 style={{ left: '54.8%' }}
-                                title="44×33mm 传感器对角线 54.8mm"
                               />
-                              {/* 67.2mm full-645 diagonal reference tick */}
                               <div
                                 className="absolute top-0 bottom-0 w-px bg-[#C8281E]/75"
                                 style={{ left: '67.2%' }}
-                                title="全幅 645 对角线 67.2mm"
                               />
                             </div>
-                            <div className="flex items-center justify-between text-[10px] tabular-nums-mono text-[#525866] mt-0.5">
-                              <span>44×33: 54.8</span>
-                              <span>645: 67.2</span>
-                              <span>100mm</span>
+                            <div className="flex items-center justify-between text-[10px] tabular-nums-mono text-[#525866]">
+                              <span>44×33 对角 54.8</span>
+                              <span>645 对角 67.2</span>
+                              <span>等效 {item.equiv35mmLabel}</span>
                             </div>
-                          </td>
-                          <td className="py-3.5 px-3 whitespace-nowrap">
-                            <div
-                              className={`font-bold tabular-nums-mono ${
-                                item.coverageTier === 'generous-tele'
-                                  ? 'text-[#15803D]'
-                                  : item.coverageTier === 'standard-645'
-                                  ? 'text-[#1D4ED8]'
-                                  : 'text-[#B45309]'
-                              }`}
-                            >
-                              {item.safeShift4433Label}
-                            </div>
-                            <div className="text-[11px] text-[#525866] mt-0.5">
-                              单向余量 +{((item.imageCircleMm - 54.8) / 2).toFixed(1)} mm
-                            </div>
-                          </td>
-                          <td className="py-3.5 px-3 text-right tabular-nums-mono whitespace-nowrap text-[#111315]">
-                            {item.weightGrams.toLocaleString()}{' '}
-                            <span className="text-[#525866]">g</span>
-                          </td>
-                          <td className="py-3.5 px-3 whitespace-nowrap">
-                            <div className="text-[#15803D] font-medium">{item.cfv100cStatus}</div>
-                            <div className="text-[#1D4ED8] font-medium mt-0.5">
-                              {item.x2d100cStatus}
-                            </div>
-                          </td>
-                          <td className="py-3.5 px-4 text-[#525866] leading-relaxed max-w-[330px]">
+                          </div>
+
+                          <p className="text-xs text-[#525866] leading-relaxed">
                             {item.architecturalNote}
-                          </td>
-                        </tr>
+                          </p>
+                        </div>
                       );
                     })}
-                </tbody>
-              </table>
-            </div>
+                  </div>
+
+                  {/* Desktop Table: 22 Phase One / Mamiya 645 Lenses & Image Circles */}
+                  <div className="hidden md:block border border-[#DEE2E6] overflow-x-auto touch-scroll-x bg-white">
+                    <table className="w-full text-left border-collapse min-w-[1440px]">
+                      <thead>
+                        <tr className="bg-[#F1F3F5] border-b border-[#DEE2E6] text-[11px] font-medium text-[#525866]">
+                          <th className="py-3 px-4">飞思 / 玛米亚 M645 适配镜头型号</th>
+                          <th className="py-3 px-3 text-center">系列 / 光圈控制</th>
+                          <th className="py-3 px-3">等效 35mm (44×33)</th>
+                          <th className="py-3 px-3">对应成像圈 (Ø mm)</th>
+                          <th className="py-3 px-3">44×33 安全移轴</th>
+                          <th className="py-3 px-3">闲鱼二手参考价 (RMB)</th>
+                          <th className="py-3 px-3 text-right">镜重</th>
+                          <th className="py-3 px-3">CFV / X2D 兼容</th>
+                          <th className="py-3 px-4">Pico 建筑实拍与光学点评</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#DEE2E6] text-xs">
+                        {filteredM645.map((item) => {
+                          const barPct = Math.min(100, Math.round((item.imageCircleMm / 100) * 100));
+                          const barColor =
+                            item.coverageTier === 'generous-tele'
+                              ? 'bg-[#15803D]'
+                              : item.coverageTier === 'standard-645'
+                              ? 'bg-[#1D4ED8]'
+                              : 'bg-[#B45309]';
+
+                          return (
+                            <tr key={item.id} className="hover:bg-[#F8F9FA] align-top">
+                              <td className="py-3.5 px-4 whitespace-nowrap">
+                                <div className="font-semibold text-sm text-[#111315]">{item.model}</div>
+                                <div className="tabular-nums-mono text-[11px] text-[#525866] mt-0.5">
+                                  M645 FFD {item.flangeFocalDistanceMm.toFixed(1)} mm ·{' '}
+                                  {item.apertureControl === 'electronic-010500'
+                                    ? '接板 010915 + 控制盒 010500'
+                                    : '接板 010915（直调机械光圈环）'}
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-3 text-center whitespace-nowrap">
+                                <div
+                                  className={`font-bold ${
+                                    item.series === 'blue-ring-ls'
+                                      ? 'text-[#1D4ED8]'
+                                      : item.series === 'mamiya-afd'
+                                      ? 'text-[#111315]'
+                                      : 'text-[#15803D]'
+                                  }`}
+                                >
+                                  {item.seriesLabel}
+                                </div>
+                                <div className="text-[11px] text-[#525866] mt-0.5">
+                                  {item.apertureControl === 'electronic-010500'
+                                    ? '电子光圈'
+                                    : '机械光圈环'}
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-3 whitespace-nowrap tabular-nums-mono text-[#111315]">
+                                <div className="font-medium">{item.equiv35mmLabel}</div>
+                                <div className="text-[11px] text-[#525866] mt-0.5">
+                                  {item.maxAperture} · {item.type === 'prime' ? '定焦' : '变焦'}
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-3 whitespace-nowrap min-w-[185px]">
+                                <div className="font-bold tabular-nums-mono text-[#111315]">
+                                  {item.imageCircleLabel}
+                                </div>
+                                <div className="mt-1.5 relative h-2 bg-[#F1F3F5] border border-[#DEE2E6] overflow-hidden">
+                                  <div
+                                    className={`h-full ${barColor}`}
+                                    style={{ width: `${barPct}%` }}
+                                  />
+                                  <div
+                                    className="absolute top-0 bottom-0 w-px bg-[#111315]/70"
+                                    style={{ left: '54.8%' }}
+                                    title="44×33mm 传感器对角线 54.8mm"
+                                  />
+                                  <div
+                                    className="absolute top-0 bottom-0 w-px bg-[#C8281E]/75"
+                                    style={{ left: '67.2%' }}
+                                    title="全幅 645 对角线 67.2mm"
+                                  />
+                                </div>
+                                <div className="flex items-center justify-between text-[10px] tabular-nums-mono text-[#525866] mt-0.5">
+                                  <span>44×33: 54.8</span>
+                                  <span>645: 67.2</span>
+                                  <span>100mm</span>
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-3 whitespace-nowrap">
+                                <div
+                                  className={`font-bold tabular-nums-mono ${
+                                    item.coverageTier === 'generous-tele'
+                                      ? 'text-[#15803D]'
+                                      : item.coverageTier === 'standard-645'
+                                      ? 'text-[#1D4ED8]'
+                                      : 'text-[#B45309]'
+                                  }`}
+                                >
+                                  {item.safeShift4433Label}
+                                </div>
+                                <div className="text-[11px] text-[#525866] mt-0.5">
+                                  单向余量 +{((item.imageCircleMm - 54.8) / 2).toFixed(1)} mm
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-3 min-w-[180px]">
+                                <div className="font-bold tabular-nums-mono text-[#C8281E] whitespace-nowrap">
+                                  {item.xianyuPriceLabel}
+                                </div>
+                                <div className="text-[11px] text-[#525866] mt-0.5 leading-snug">
+                                  {item.xianyuPriceNote}
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-3 text-right tabular-nums-mono whitespace-nowrap text-[#111315]">
+                                {item.weightGrams.toLocaleString()}{' '}
+                                <span className="text-[#525866]">g</span>
+                              </td>
+                              <td className="py-3.5 px-3 whitespace-nowrap">
+                                <div className="text-[#15803D] font-medium">{item.cfv100cStatus}</div>
+                                <div className="text-[#1D4ED8] font-medium mt-0.5">
+                                  {item.x2d100cStatus}
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-4 text-[#525866] leading-relaxed max-w-[330px]">
+                                {item.architecturalNote}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              );
+            })()}
 
             {/* M645 Optical & System Advisory Footer */}
             <div className="border border-[#DEE2E6] bg-[#F8F9FA] p-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-[#525866] leading-relaxed">
@@ -1127,6 +1690,9 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
                         <div className="font-semibold text-[#111315]">{l.shortName}</div>
                         <div className="tabular-nums-mono text-[10px] text-[#525866] mt-0.5">
                           FFD {l.flangeFocalDistanceMm}mm
+                        </div>
+                        <div className="tabular-nums-mono text-[10px] font-bold text-[#C8281E] mt-0.5 whitespace-nowrap">
+                          闲鱼 {l.xianyuPriceLabel}
                         </div>
                       </th>
                     ))}
@@ -1376,8 +1942,99 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
               </div>
             </div>
 
-            {/* Precision Comparison Table */}
-            <div className="border border-[#DEE2E6] overflow-x-auto bg-white">
+            {/* Mobile Native Camera Cards (Zero Horizontal Scroll) */}
+            <div className="md:hidden space-y-3">
+              {filteredCameras.map((cam) => {
+                const isSelectedInRig = cam.id === selectedCameraId;
+                const isPinned = pinnedIds.includes(cam.id);
+
+                return (
+                  <div
+                    key={`m-cam-${cam.id}`}
+                    className={`bg-white border p-4 space-y-3 ${
+                      isSelectedInRig ? 'border-[#111315]' : 'border-[#DEE2E6]'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="text-[11px] text-[#525866]">
+                          {cam.brand} · <span className="tabular-nums-mono">{cam.releaseYear}</span> · {cam.architectureLabel}
+                        </div>
+                        <h4 className="text-base font-bold text-[#111315] mt-0.5">{cam.name}</h4>
+                      </div>
+                      <span className="text-xs font-bold tabular-nums-mono text-[#111315]">
+                        {cam.weightGrams.toLocaleString()} g
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 bg-[#F8F9FA] border border-[#DEE2E6] p-2.5 text-xs">
+                      <div>
+                        <div className="text-[10px] text-[#525866]">竖移 Rise/Fall</div>
+                        <div className="font-semibold tabular-nums-mono text-[#111315]">
+                          +{cam.maxRiseMm}/-{cam.maxFallMm}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] text-[#525866]">横移 Shift</div>
+                        <div className="font-semibold tabular-nums-mono text-[#111315]">
+                          ±{cam.maxShiftMm} mm
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] text-[#525866]">接板标准</div>
+                        <div className="font-semibold text-[#111315] truncate">
+                          {BOARD_STANDARD_NAMES[cam.nativeBoardStandard]}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs">
+                      <div className="flex items-center gap-3">
+                        <span className="text-[#15803D] font-medium">✓ CFV</span>
+                        {cam.supportedBackends.includes('x2d100c') ? (
+                          <span className="text-[#1D4ED8] font-medium">✓ X2D</span>
+                        ) : (
+                          <span className="text-[#868E96]">✕ 不支持 X2D</span>
+                        )}
+                      </div>
+                      <span className="text-[11px] text-[#525866]">
+                        {cam.hasNativeTilt ? '✓ 原生俯仰' : '选配俯仰环'}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => onLoadCameraToRig(cam.id)}
+                        className="min-h-[42px] px-3 py-2 text-xs font-semibold bg-[#111315] text-white active:bg-[#C8281E] rounded-[3px] flex items-center justify-center gap-1"
+                      >
+                        <span>{isSelectedInRig ? '已载入配置器' : '载入装机校验'}</span>
+                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => togglePin(cam.id)}
+                        className={`min-h-[42px] px-3 py-2 text-xs font-medium border rounded-[3px] ${
+                          isPinned
+                            ? 'bg-[#1D4ED8]/10 text-[#1D4ED8] border-[#1D4ED8]'
+                            : 'bg-white text-[#111315] border-[#DEE2E6]'
+                        }`}
+                      >
+                        {isPinned ? '已置顶并排对比' : '+ 加入并排拆解'}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+              {filteredCameras.length === 0 && (
+                <div className="bg-white border border-[#DEE2E6] p-6 text-center text-xs text-[#525866]">
+                  当前筛选条件下无匹配机型，请放宽架构或后端兼容条件。
+                </div>
+              )}
+            </div>
+
+            {/* Desktop Precision Comparison Table */}
+            <div className="hidden md:block border border-[#DEE2E6] overflow-x-auto bg-white">
               <table className="w-full text-left border-collapse min-w-[1120px]">
                 <thead>
                   <tr className="bg-[#F1F3F5] border-b border-[#DEE2E6] text-[11px] font-medium text-[#525866]">

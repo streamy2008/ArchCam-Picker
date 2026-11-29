@@ -1,90 +1,60 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import {
-  Table2,
-  SlidersHorizontal,
-  Radar,
-  CircleDot,
-  Focus,
   Compass,
+  Library,
+  SlidersHorizontal,
+  CircleDot,
 } from 'lucide-react';
 
-interface NavTab {
-  id: string;
-  label: string;
-  icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
+export type MobileTabId = 'home' | 'catalog' | 'rig' | 'optics';
+
+interface MobileBottomNavProps {
+  activeTab: MobileTabId;
+  onSelectTab: (tab: MobileTabId) => void;
 }
 
-const MOBILE_TABS: NavTab[] = [
-  { id: 'matrix', label: '清单', icon: Table2 },
-  { id: 'configurator', label: '装机', icon: SlidersHorizontal },
-  { id: 'radar-compare', label: '雷达', icon: Radar },
-  { id: 'simulator', label: '像场', icon: CircleDot },
-  { id: 'dof-preview', label: '景深', icon: Focus },
-  { id: 'perspective', label: '透视', icon: Compass },
+const MOBILE_TABS: {
+  id: MobileTabId;
+  label: string;
+  icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
+}[] = [
+  { id: 'home', label: '速查首页', icon: Compass },
+  { id: 'catalog', label: '机型镜头库', icon: Library },
+  { id: 'rig', label: '装机与雷达', icon: SlidersHorizontal },
+  { id: 'optics', label: '光学工具', icon: CircleDot },
 ];
 
-export const MobileBottomNav: React.FC = () => {
-  const [activeId, setActiveId] = useState<string>('matrix');
-
-  useEffect(() => {
-    const sections = MOBILE_TABS.map((t) => document.getElementById(t.id)).filter(
-      (el): el is HTMLElement => Boolean(el)
-    );
-    if (sections.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible.length > 0 && visible[0].target.id) {
-          setActiveId(visible[0].target.id);
-        }
-      },
-      {
-        rootMargin: '-20% 0px -55% 0px',
-        threshold: [0.05, 0.25, 0.5],
-      }
-    );
-
-    sections.forEach((sec) => observer.observe(sec));
-    return () => observer.disconnect();
-  }, []);
-
-  const handleJump = (id: string) => {
-    setActiveId(id);
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
+export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
+  activeTab,
+  onSelectTab,
+}) => {
   return (
     <nav
-      aria-label="移动端快捷导航"
+      aria-label="移动端主导航"
       className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#DEE2E6] pb-[env(safe-area-inset-bottom)]"
     >
-      <div className="grid grid-cols-6 h-14">
+      <div className="grid grid-cols-4 h-14">
         {MOBILE_TABS.map((tab) => {
           const Icon = tab.icon;
-          const isActive = activeId === tab.id;
+          const isActive = activeTab === tab.id;
           return (
             <button
               key={tab.id}
               type="button"
-              onClick={() => handleJump(tab.id)}
-              className={`relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors duration-150 ${
+              onClick={() => onSelectTab(tab.id)}
+              aria-current={isActive ? 'page' : undefined}
+              className={`relative flex flex-col items-center justify-center gap-1 min-h-[44px] text-[11px] font-medium transition-colors duration-150 ${
                 isActive ? 'text-[#C8281E]' : 'text-[#525866] active:text-[#111315]'
               }`}
             >
               {isActive && (
                 <span
                   aria-hidden="true"
-                  className="absolute top-0 inset-x-3 h-[2px] bg-[#C8281E]"
+                  className="absolute top-0 inset-x-4 h-[2px] bg-[#C8281E]"
                 />
               )}
-              <Icon className="w-4 h-4 shrink-0" aria-hidden={true} />
-              <span className="leading-none">{tab.label}</span>
+              <Icon className="w-[19px] h-[19px] shrink-0" aria-hidden={true} />
+              <span className="leading-none tracking-tight">{tab.label}</span>
             </button>
           );
         })}

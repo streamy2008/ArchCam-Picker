@@ -5,6 +5,7 @@ import { PWAInstallButton } from './PWAInstallButton';
 interface HeaderProps {
   savedCount: number;
   onOpenComparison: () => void;
+  onMobileBrandClick?: () => void;
 }
 
 const NAV_ITEMS = [
@@ -17,13 +18,23 @@ const NAV_ITEMS = [
   { href: '#perspective', label: '透视与便携' },
 ];
 
-export const Header: React.FC<HeaderProps> = ({ savedCount, onOpenComparison }) => {
+export const Header: React.FC<HeaderProps> = ({
+  savedCount,
+  onOpenComparison,
+  onMobileBrandClick,
+}) => {
   return (
     <header className="sticky top-0 z-40 bg-[#F8F9FA]/95 backdrop-blur-md border-b border-[#DEE2E6] pt-[env(safe-area-inset-top)]">
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 h-14 md:h-16 flex items-center justify-between gap-3 md:gap-6">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 h-12 md:h-16 flex items-center justify-between gap-3 md:gap-6">
         {/* Zone 1: Single-element Brand Wordmark */}
         <a
           href="#overview"
+          onClick={(e) => {
+            if (typeof window !== 'undefined' && window.innerWidth < 768 && onMobileBrandClick) {
+              e.preventDefault();
+              onMobileBrandClick();
+            }
+          }}
           className="text-base sm:text-lg font-bold tracking-tight text-[#111315] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1D4ED8]"
         >
           ArchTech Optics

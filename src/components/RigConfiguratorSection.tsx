@@ -22,6 +22,7 @@ import {
   LensSpec,
 } from '../data/equipment';
 import { AutoFixSuggestion, RigCompatibilityReport } from '../utils/opticsEngine';
+import { RigAssemblyVisualizer } from './RigAssemblyVisualizer';
 
 interface RigConfiguratorSectionProps {
   camera: CameraModel;
@@ -137,7 +138,7 @@ export const RigConfiguratorSection: React.FC<RigConfiguratorSectionProps> = ({
 
   return (
     <section id="configurator" className="border-b border-[#DEE2E6] bg-[#F8F9FA]">
-      <div className="max-w-[1360px] mx-auto px-6 py-14">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-5 md:py-14">
         {/* Section Heading */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[#DEE2E6]">
           <div className="space-y-2 max-w-2xl">
@@ -226,8 +227,21 @@ export const RigConfiguratorSection: React.FC<RigConfiguratorSectionProps> = ({
           )}
         </div>
 
+        {/* Mobile-First Paired Camera + Lens Live Visual Stage */}
+        <div className="lg:hidden pt-6">
+          <RigAssemblyVisualizer
+            camera={camera}
+            backend={backend}
+            lens={lens}
+            board={board}
+            hasInterference={hasInterference}
+            interferenceBadge={interference?.shortBadge}
+            totalWeightGrams={totalWeightGrams}
+          />
+        </div>
+
         {/* Asymmetric Split Console: Left 4-step Selector (420px) + Right Blueprint & Diagnostics */}
-        <div className="pt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="pt-6 lg:pt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Control Column */}
           <div className="lg:col-span-5 space-y-6">
             {/* Step 1: Camera Selection */}
@@ -357,9 +371,14 @@ export const RigConfiguratorSection: React.FC<RigConfiguratorSectionProps> = ({
                           {l.maxAperture} · 等效 {l.equiv35mmMm}mm
                         </span>
                       </div>
-                      <span className="tabular-nums-mono text-[11px] text-[#525866] whitespace-nowrap shrink-0">
-                        Ø{l.imageCircleMm} / FFD {l.flangeFocalDistanceMm}
-                      </span>
+                      <div className="text-right shrink-0">
+                        <div className="tabular-nums-mono text-[11px] font-bold text-[#C8281E] whitespace-nowrap">
+                          闲鱼 {l.xianyuPriceLabel}
+                        </div>
+                        <div className="tabular-nums-mono text-[10px] text-[#525866] whitespace-nowrap">
+                          Ø{l.imageCircleMm} / FFD {l.flangeFocalDistanceMm}
+                        </div>
+                      </div>
                     </button>
                   );
                 })}
@@ -479,8 +498,21 @@ export const RigConfiguratorSection: React.FC<RigConfiguratorSectionProps> = ({
             </div>
           </div>
 
-          {/* Right Viewport: SVG Optical Bench Blueprint + Diagnostics */}
+          {/* Right Viewport: Live Assembled Camera + Lens Visual + Optical Blueprint & Diagnostics */}
           <div className="lg:col-span-7 space-y-6">
+            {/* Desktop Live Paired Camera + Lens Studio Preview */}
+            <div className="hidden lg:block">
+              <RigAssemblyVisualizer
+                camera={camera}
+                backend={backend}
+                lens={lens}
+                board={board}
+                hasInterference={hasInterference}
+                interferenceBadge={interference?.shortBadge}
+                totalWeightGrams={totalWeightGrams}
+              />
+            </div>
+
             {/* Status Banner */}
             <div className={`p-5 border ${statusTone.border} ${statusTone.bg} bg-white`}>
               <div className="flex flex-wrap items-center justify-between gap-4">

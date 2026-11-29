@@ -82,7 +82,7 @@ export const DepthOfFieldPreviewSection: React.FC<DepthOfFieldPreviewSectionProp
 
   return (
     <section id="dof-preview" className="border-b border-[#DEE2E6] bg-white">
-      <div className="max-w-[1360px] mx-auto px-6 py-14 space-y-8">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-5 md:py-14 space-y-6 md:space-y-8">
         {/* Section Heading */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#DEE2E6]">
           <div className="space-y-2 max-w-2xl">

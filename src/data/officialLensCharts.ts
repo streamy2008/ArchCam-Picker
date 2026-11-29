@@ -1101,3 +1101,281 @@ export const ALL_CAMERA_OFFICIAL_LENS_CHARTS: CameraOfficialLensChart[] = [
   LINHOF_MT3000_CHART,
   LINHOF_KARDAN_CHART,
 ];
+
+export interface XianyuQuote {
+  label: string;
+  note: string;
+}
+
+/**
+ * Exhaustive Xianyu (闲鱼) secondary-market RMB reference quotes covering every lens entry
+ * across all 12 official technical camera compatibility charts (Copal #0 bare lens vs ALPA/Arca/Cambo barrels).
+ */
+export function getOfficialChartLensXianyuPrice(
+  lensGroup: string,
+  lensName: string
+): XianyuQuote {
+  const n = lensName.toLowerCase();
+  const g = lensGroup.toLowerCase();
+  const isAlpaBarrel = n.includes('(lb') || n.includes('(sb') || n.includes('sb17') || n.includes('sb34');
+
+  // 1. Hasselblad HC / HCD & Canon TS-E & Cambo Actar
+  if (n.includes('hasselblad hc')) {
+    return {
+      label: '¥3,500 – ¥18,500',
+      note: 'HC 80 最亲民约 ¥3.5k 起；详见上方 Pico 哈苏 HC/HCD 报价清单',
+    };
+  }
+  if (n.includes('ts-e 17mm / 24mm')) {
+    return {
+      label: '¥8,000 – ¥12,800',
+      note: '24mm II 约 ¥8k–10.8k；17mm f/4L 约 ¥9.5k–12.8k',
+    };
+  }
+  if (n.includes('ts-e 17')) {
+    return {
+      label: '¥9,500 – ¥12,800',
+      note: '95 新全套主流 ¥11k–12.5k；镜面微瑕 ¥9.5k 起',
+    };
+  }
+  if (n.includes('ts-e 24')) {
+    return {
+      label: '¥8,000 – ¥10,800',
+      note: '流通充足；极新 ¥9.5k–10.8k，成色一般 ¥8k 起',
+    };
+  }
+  if (n.includes('actar')) {
+    return {
+      label: '¥12,000 – ¥22,000',
+      note: 'Cambo Actus 专用广角群，闲鱼流通少多为代购/二手',
+    };
+  }
+
+  // 2. Rodenstock HR Digaron (Combined Multi-Focal Ranges first)
+  if (n.includes('23 / 28 / 32 / 40 / 50 / 70 / 90')) {
+    return {
+      label: '¥20,000 – ¥55,000',
+      note: '28/70 HR 约 ¥20k–36k；32 HR-W / 90 HR-SW 约 ¥35k–55k',
+    };
+  }
+  if (n.includes('23 / 28 / 32')) {
+    return {
+      label: '¥20,000 – ¥55,000',
+      note: '28 HR-S 约 ¥20k–32k；23 HR-S ¥26k–40k；32 HR-W ¥38k–55k',
+    };
+  }
+  if (n.includes('23 / 28 hr')) {
+    return {
+      label: '¥20,000 – ¥40,000',
+      note: '28 HR-S 裸头 ¥20k–26k；23 HR-S 裸头 ¥26k–34k',
+    };
+  }
+  if (n.includes('35 hr / 40 hr')) {
+    return {
+      label: '¥16,000 – ¥42,000',
+      note: '35 HR-S 约 ¥16k–25k；40 HR-W 约 ¥28k–42k',
+    };
+  }
+  if (n.includes('40 / 50 / 70 / 90 / 138')) {
+    return {
+      label: '¥24,000 – ¥82,000',
+      note: '40/50/70 HR 约 ¥24k–42k；90/138 SW 约 ¥35k–82k',
+    };
+  }
+  if (n.includes('40 / 50 / 70 / 90')) {
+    return {
+      label: '¥24,000 – ¥52,000',
+      note: '70 HR-W ¥24k–36k；40/50 HR-W ¥26k–42k；90 HR-SW ¥35k–52k',
+    };
+  }
+  if (n.includes('50 / 60 / 70 / 90 / 100')) {
+    return {
+      label: '¥18,000 – ¥52,000',
+      note: '60/100 HR-S 约 ¥18k–28k；50/70/90 HR 约 ¥24k–52k',
+    };
+  }
+  if (n.includes('60 / 70 / 90 / 100 / 138')) {
+    return {
+      label: '¥18,000 – ¥82,000',
+      note: '60/100 HR-S 约 ¥18k–28k；138 HR-SW 旗舰约 ¥58k–82k',
+    };
+  }
+  if (n.includes('50 / 60 / 70 hr')) {
+    return {
+      label: '¥18,000 – ¥39,000',
+      note: '60 HR-S ¥18k–27k；70 HR-W ¥24k–36k；50 HR-W ¥26k–39k',
+    };
+  }
+  if (n.includes('90 / 100 / 138')) {
+    return {
+      label: '¥18,000 – ¥82,000',
+      note: '100 HR-S ¥18k–28k；90 HR-SW ¥35k–52k；138 HR-SW ¥58k–82k',
+    };
+  }
+  if (n.includes('100 / 138 hr')) {
+    return {
+      label: '¥18,000 – ¥82,000',
+      note: '100 HR-S 约 ¥18k–28k；138 HR-SW Float 极稀缺约 ¥58k–82k',
+    };
+  }
+
+  // 3. Individual Rodenstock HR Digaron Lenses
+  if (n.includes('23 hr')) {
+    return isAlpaBarrel
+      ? { label: '¥34,000 – ¥46,000', note: 'ALPA 原厂调焦筒版；Copal #0 裸头约 ¥26k–34k' }
+      : { label: '¥26,000 – ¥40,000', note: 'Copal #0 裸头 ¥26k–34k；原厂调焦筒版 ¥35k–45k' };
+  }
+  if (n.includes('28 hr')) {
+    return isAlpaBarrel
+      ? { label: '¥28,000 – ¥38,000', note: 'ALPA 原厂调焦筒版；Copal #0 裸头约 ¥20k–26k' }
+      : { label: '¥20,000 – ¥32,000', note: 'Copal #0 裸头 ¥20k–26k；原厂筒版 ¥28k–36k' };
+  }
+  if (n.includes('32 hr')) {
+    return isAlpaBarrel
+      ? { label: '¥46,000 – ¥62,000', note: 'ALPA 32 HR-W 旗舰超广；裸头约 ¥38k–48k' }
+      : { label: '¥38,000 – ¥55,000', note: '技术机皇级超广 Ø90mm；原厂调焦筒常达 ¥48k–62k' };
+  }
+  if (n.includes('35 hr')) {
+    return {
+      label: '¥16,000 – ¥25,000',
+      note: 'Copal #0 裸头 ¥16k–21k；调焦筒版 ¥22k–28k',
+    };
+  }
+  if (n.includes('40 hr')) {
+    return isAlpaBarrel
+      ? { label: '¥36,000 – ¥48,000', note: 'ALPA SB17/34 版高人气黄金头；裸头 ¥28k–35k' }
+      : { label: '¥28,000 – ¥42,000', note: '建筑主力 Ø90mm；裸头 ¥28k–35k，原厂筒 ¥36k–46k' };
+  }
+  if (n.includes('50 hr')) {
+    return isAlpaBarrel
+      ? { label: '¥34,000 – ¥45,000', note: 'ALPA SB17/34 调焦筒版；裸头 ¥26k–33k' }
+      : { label: '¥26,000 – ¥39,000', note: 'Copal #0 裸头 ¥26k–32k；原厂调焦筒 ¥34k–42k' };
+  }
+  if (n.includes('60 hr')) {
+    return {
+      label: '¥18,000 – ¥27,000',
+      note: 'HR-S 小像场 Ø70mm，闲鱼流通偏少',
+    };
+  }
+  if (n.includes('70 hr')) {
+    return isAlpaBarrel
+      ? { label: '¥32,000 – ¥43,000', note: 'ALPA SB34/LB 版；Copal #0 裸头 ¥24k–30k' }
+      : { label: '¥24,000 – ¥36,000', note: '全能中焦 Ø100mm；Copal #0 裸头 ¥24k–30k' };
+  }
+  if (n.includes('90 hr')) {
+    return isAlpaBarrel
+      ? { label: '¥42,000 – ¥58,000', note: 'ALPA SB34/LB 90 HR-SW 巨像场旗舰；裸头 ¥35k–45k' }
+      : { label: '¥35,000 – ¥52,000', note: 'Ø120mm 像场神镜；带光圈环/原厂筒约 ¥42k–55k' };
+  }
+  if (n.includes('100 hr')) {
+    return {
+      label: '¥18,000 – ¥28,000',
+      note: 'Copal #0 裸头 ¥18k–24k；原厂调焦筒 ¥25k–32k',
+    };
+  }
+  if (n.includes('105 hr')) {
+    return {
+      label: '¥32,000 – ¥46,000',
+      note: '浮动镜组微距旗舰，闲鱼货源稀缺',
+    };
+  }
+  if (n.includes('138 hr')) {
+    return {
+      label: '¥58,000 – ¥82,000',
+      note: '罗敦司得天花板旗舰 Ø110mm，闲鱼罕见多为定制/代购',
+    };
+  }
+
+  // 4. Rodenstock Apo-Sironar digital
+  if (g.includes('apo-sironar') || n.includes('apo-sironar')) {
+    if (n.includes('35 ')) return { label: '¥7,500 – ¥12,000', note: '早期数码大画幅广角，性价比高于 HR' };
+    if (n.includes('45 ')) return { label: '¥7,000 – ¥11,500', note: 'Copal #0 裸头主流 ¥7.5k–10.5k' };
+    if (n.includes('55 ')) return { label: '¥6,500 – ¥10,500', note: '经典 55mm 数码大画幅裸头' };
+    if (n.includes('105 ')) return { label: '¥7,500 – ¥12,000', note: '中焦平场解析扎实，裸头约 ¥8k–11k' };
+    if (n.includes('120 ')) return { label: '¥8,500 – ¥13,500', note: '120mm 微距/中焦版，主流 ¥9k–13k' };
+    if (n.includes('135 ')) return { label: '¥8,000 – ¥13,000', note: '长法兰距裸头，单轨/折床高性价比选择' };
+    return { label: '¥7,000 – ¥13,000', note: '罗敦司得早期数码大画幅系列裸头行情' };
+  }
+
+  // 5. Schneider Apo-Digitar & Super-Angulon XL (Combined & Individual)
+  if (n.includes('28 xl / 35 xl')) {
+    return { label: '¥9,000 – ¥25,000', note: '35 XL 裸头 ¥9k–13k；28 XL 稀缺约 ¥16k–25k' };
+  }
+  if (n.includes('43 xl / 47 xl')) {
+    return { label: '¥9,500 – ¥19,000', note: '47 XL 裸头 ¥9.5k–14k；43 XL 裸头 ¥12k–18k' };
+  }
+  if (n.includes('60 xl / 72 l / 80 n')) {
+    return { label: '¥6,500 – ¥16,000', note: '72L/80N 裸头 ¥6.5k–10k；60 XL Ø120mm ¥10k–16k' };
+  }
+  if (n.includes('60 xl / 80 n / 90 n')) {
+    return { label: '¥6,500 – ¥16,000', note: '80N/90N 裸头 ¥6.5k–10.5k；60 XL ¥10k–16k' };
+  }
+  if (n.includes('60 xl / 80 n')) {
+    return { label: '¥6,500 – ¥16,000', note: '80 N 裸头 ¥6.5k–9.5k；60 XL ¥10k–16k' };
+  }
+  if (n.includes('24 xl')) {
+    return { label: '¥14,000 – ¥22,000', note: '超广稀缺，配原厂中心灰更保值' };
+  }
+  if (n.includes('28 xl')) {
+    return { label: '¥16,000 – ¥25,000', note: 'Ø90mm 像场 28mm，Copal #0 裸头 ¥16k–21k' };
+  }
+  if (n.includes('35 xl')) {
+    return isAlpaBarrel
+      ? { label: '¥15,000 – ¥22,000', note: 'ALPA 调焦筒版；Copal #0 裸头 ¥9k–13k' }
+      : { label: '¥9,000 – ¥16,000', note: 'Copal #0 裸头 ¥9k–13k；原厂调焦筒 ¥15k–22k' };
+  }
+  if (n.includes('38 xl')) {
+    return isAlpaBarrel
+      ? { label: '¥11,000 – ¥17,000', note: 'ALPA 调焦筒改装版；Copal #0 裸头 ¥6.5k–9.5k' }
+      : { label: '¥6,500 – ¥10,500', note: 'Copal #0 裸头 ¥6.5k–9.5k；配中心灰另加 ¥1.5k–2.5k' };
+  }
+  if (n.includes('43 xl')) {
+    return { label: '¥12,000 – ¥19,000', note: '建筑热门 43mm；ALPA 调焦筒版约 ¥18k–24k' };
+  }
+  if (n.includes('47 xl')) {
+    return isAlpaBarrel
+      ? { label: '¥15,000 – ¥22,000', note: 'ALPA SB 调焦筒版；Copal #0 裸头 ¥9.5k–14k' }
+      : { label: '¥9,500 – ¥16,500', note: 'Copal #0 裸头 ¥9.5k–14k；原厂筒版 ¥15k–22k' };
+  }
+  if (n.includes('60 xl')) {
+    return isAlpaBarrel
+      ? { label: '¥15,000 – ¥21,000', note: 'ALPA SB 版 Ø120mm 像场；裸头 ¥10k–14k' }
+      : { label: '¥10,000 – ¥16,000', note: 'Ø120mm 巨像场，Copal #0 裸头 ¥10k–14k' };
+  }
+  if (n.includes('60 n')) {
+    return { label: '¥6,000 – ¥9,500', note: 'Copal #0 裸头高性价比标广' };
+  }
+  if (n.includes('80 n')) {
+    return { label: '¥6,500 – ¥10,000', note: '施耐德经典 80mm 中焦裸头' };
+  }
+  if (n.includes('90 n')) {
+    return isAlpaBarrel
+      ? { label: '¥11,000 – ¥16,000', note: 'ALPA SB34/LB 版；Copal #0 裸头 ¥6.5k–9.5k' }
+      : { label: '¥6,500 – ¥11,000', note: 'Copal #0 裸头 ¥6.5k–9.5k；原厂筒 ¥11k–16k' };
+  }
+  if (n.includes('100 asph')) {
+    return { label: '¥11,500 – ¥16,500', note: '非球面版本流通稀少，解析力优异' };
+  }
+  if (n.includes('100 n')) {
+    return { label: '¥7,000 – ¥10,500', note: '经典 100mm N 裸头，性价比高' };
+  }
+  if (n.includes('120 asph')) {
+    return { label: '¥15,000 – ¥22,000', note: 'Ø150mm 巨幅像场非球面神镜，闲鱼稀缺' };
+  }
+  if (n.includes('120 n') || n.includes('120 m')) {
+    return isAlpaBarrel
+      ? { label: '¥14,000 – ¥22,000', note: 'ALPA 调焦筒版；裸头 M 版 ¥9.5k–14k / Asph ¥15k–22k' }
+      : { label: '¥9,500 – ¥18,500', note: '120 N/M 约 ¥9.5k–14k；120 Asph 约 ¥15k–22k' };
+  }
+  if (n.includes('180 t')) {
+    return isAlpaBarrel
+      ? { label: '¥13,000 – ¥19,000', note: '含 ALPA 长焦延伸筒套装；裸头 ¥7.5k–11.5k' }
+      : { label: '¥7,500 – ¥13,500', note: 'Copal #0 裸头 ¥7.5k–11.5k；长焦延伸板套装 ¥13k–18k' };
+  }
+
+  return {
+    label: '¥8,000 – ¥16,000',
+    note: '二手价格视快门成色与是否含原厂调焦筒浮动',
+  };
+}
+

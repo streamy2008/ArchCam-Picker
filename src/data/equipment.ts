@@ -1,5 +1,9 @@
 import heroCameraImg from '../assets/images/swiss_tech_camera_still_life_1795935197530.jpg';
 import archFacadeImg from '../assets/images/arch_facade_modern_tower_1795854209695.jpg';
+import alpaPancakeStudioImg from '../assets/images/alpa_pancake_cfv_studio_1795950510953.jpg';
+import camboActusX2dStudioImg from '../assets/images/cambo_actus_x2d_studio_1795950513561.jpg';
+import linhofTechnoStudioImg from '../assets/images/linhof_techno_cfv_studio_1795950514267.jpg';
+import monorailTeleStudioImg from '../assets/images/monorail_tele_cfv_studio_1795950517900.jpg';
 
 export type BrandId = 'ALPA' | 'Cambo' | 'Arca-Swiss' | 'Linhof';
 export type CameraArchitecture = 'pancake' | 'folding-bellows' | 'monorail-bellows';
@@ -90,6 +94,10 @@ export interface LensSpec {
   lccNote: string;
   architecturalUseCase: string;
   opticalNotes: string;
+  xianyuPriceMinRmb: number;
+  xianyuPriceMaxRmb: number;
+  xianyuPriceLabel: string;
+  xianyuPriceNote: string;
 }
 
 export interface LensBoardOption {
@@ -610,6 +618,10 @@ export const LENSES: LensSpec[] = [
     lccNote: '反望远结构色偏轻微，但 67.2mm 像场覆盖 44×33mm 后边缘余量有限，大移轴建议拍 LCC 修正暗角。',
     architecturalUseCase: '狭小室内空间、极限仰角摩天楼与戏剧性透视超广角（等效 13.4mm）。',
     opticalNotes: 'EF 卡口法兰距 44.0mm 且为纯电子光圈，上技术相机必须搭配独立供电 EF 电子光圈控制板；在 44×33mm 传感器上安全移轴约 ±6~8mm，超过 9mm 四角将出现硬暗角。',
+    xianyuPriceMinRmb: 9500,
+    xianyuPriceMaxRmb: 12800,
+    xianyuPriceLabel: '¥9,500 – ¥12,800',
+    xianyuPriceNote: '95 新全套主流约 ¥11k–12.5k；镜面微瑕约 ¥9.5k 起',
   },
   {
     id: 'canon-tse-24',
@@ -632,6 +644,10 @@ export const LENSES: LensSpec[] = [
     lccNote: '反望远设计在 BSI 传感器上几乎无色偏，边缘失光在 ±7mm 内可控。',
     architecturalUseCase: '黄金建筑广角焦段（等效 19mm），兼顾室内大厅与城市街道建筑立面。',
     opticalNotes: '同为 EF 电子光圈（44.0mm 法兰距）。若配 X2D 100C，通常建议绕过皮腔、直接通过 EF-XCD 电子转接环发挥镜头自带移轴；配 CFV 100C 则可通过 Cambo WRE-CA 等电子接板上技术机。',
+    xianyuPriceMinRmb: 8000,
+    xianyuPriceMaxRmb: 10800,
+    xianyuPriceLabel: '¥8,000 – ¥10,800',
+    xianyuPriceNote: '闲鱼流通量大；极新约 ¥9.5k–10.8k，成色一般 ¥8k 起',
   },
   {
     id: 'schneider-35-xl',
@@ -654,6 +670,10 @@ export const LENSES: LensSpec[] = [
     lccNote: '对称超短后焦结构（FFD 39.4mm），尽管 CFV 100C BSI 传感器已大幅缓解色偏，移轴超过 10mm 仍强烈建议拍摄 LCC 校准片。',
     architecturalUseCase: '经典 28mm 等效建筑广角主力，90mm 像场可实现充沛移轴与双张全景接片。',
     opticalNotes: '法兰距仅 39.4mm，是全镜头群中最考验机身最小压缩距与凹板深度的焦段：在平板机+CFV 100C 上得心应手；在皮腔机上几乎必配 10–21mm 凹板与袋式广角皮腔；在 X2D 皮腔方案上极易触碰物理无穷远合焦极限。',
+    xianyuPriceMinRmb: 9000,
+    xianyuPriceMaxRmb: 16000,
+    xianyuPriceLabel: '¥9,000 – ¥16,000',
+    xianyuPriceNote: 'Copal #0 裸头 ¥9k–13k；带 ALPA/Arca 调焦筒约 ¥15k–22k',
   },
   {
     id: 'schneider-38-xl',
@@ -677,6 +697,10 @@ export const LENSES: LensSpec[] = [
     lccNote: '120° 经典对称式大画幅广角（胶片时代光学结构）：在 100MP BSI 传感器上大幅移轴（>±10mm）入射角较陡，强烈建议拍摄 LCC 校准片或搭配 Center Filter IIa。',
     architecturalUseCase: '30mm 等效建筑超广角“像场怪兽”（Ø137mm），275g 超轻镜身兼顾巨幅移轴与两张宽幅接片。',
     opticalNotes: '核心机械优势在于 52.1mm 充裕法兰距（比 Apo-Digitar 35mm XL 宽裕 12.7mm，几乎等同 47mm XL 的 52.3mm）：大幅缓解皮腔压缩与凹板深度需求，Linhof Master Technika 3000 机身内置广角轨亦专门为其标定止点；同时凭借 Ø137mm 超巨幅像场轻松跑满绝大多数技术机身极限升程。',
+    xianyuPriceMinRmb: 6500,
+    xianyuPriceMaxRmb: 10500,
+    xianyuPriceLabel: '¥6,500 – ¥10,500',
+    xianyuPriceNote: 'Copal #0 裸头主流 ¥6.5k–9.5k；配 Center Filter IIa 另加 ¥1.5k–2.5k',
   },
   {
     id: 'schneider-47-xl',
@@ -699,6 +723,10 @@ export const LENSES: LensSpec[] = [
     lccNote: '113mm 超大像场使常见 ±15–20mm 移轴完全落在甜蜜区，仅极限 ±25mm 以上需轻度 LCC 暗角补偿。',
     architecturalUseCase: '建筑摄影全能核心焦段（等效 37mm），巨幅像场轻松跑满绝大多数机身机械行程。',
     opticalNotes: '52.3mm 法兰距兼具优异光学素质与良好适配性：CFV 100C 全系通吃；在 X2D 100C + Arca Pico / Cambo Actus-XCD 上配合凹板与广角皮腔即可实现无穷远合焦与实用移轴。',
+    xianyuPriceMinRmb: 9500,
+    xianyuPriceMaxRmb: 16500,
+    xianyuPriceLabel: '¥9,500 – ¥16,500',
+    xianyuPriceNote: 'Copal #0 裸头 ¥9.5k–14k；ALPA SB / Arca 调焦板版约 ¥15k–22k',
   },
   {
     id: 'schneider-90-n',
@@ -721,6 +749,10 @@ export const LENSES: LensSpec[] = [
     lccNote: '86.8mm 长后焦入射角平缓，在 100MP BSI 传感器上几乎零色偏，边缘锐度极其扎实。',
     architecturalUseCase: '中长焦建筑立面压缩、材质肌理与对称几何构图（等效 71mm）。',
     opticalNotes: '法兰距充裕（86.8mm），无需凹板，在 CFV 100C 与 X2D 100C（皮腔机）上均能轻松合焦并发挥完整俯仰摇摆。',
+    xianyuPriceMinRmb: 6500,
+    xianyuPriceMaxRmb: 11000,
+    xianyuPriceLabel: '¥6,500 – ¥11,000',
+    xianyuPriceNote: '高性价比中焦；Copal #0 裸头 ¥6.5k–9.5k，原厂筒 ¥11k–16k',
   },
   {
     id: 'schneider-120-m',
@@ -744,6 +776,10 @@ export const LENSES: LensSpec[] = [
     lccNote: '长法兰距光学结构，色彩还原极为纯净，极少需要 LCC 校色。',
     architecturalUseCase: '中远距建筑正射立面切片、结构节点特写与室内光影抽离（等效 95mm）。',
     opticalNotes: '125mm 法兰距是平板机与皮腔机体验分水岭：皮腔机直接拉长导轨即用（0 额外镜筒重量）；平板机（ALPA/WRS/Rm3di）则必须加装约 85mm 长焦延伸镜筒，显著增加包内体积。',
+    xianyuPriceMinRmb: 9500,
+    xianyuPriceMaxRmb: 18500,
+    xianyuPriceLabel: '¥9,500 – ¥18,500',
+    xianyuPriceNote: '120mm M 微距版约 ¥9.5k–14k；120mm ASPH Ø150mm 稀缺版 ¥15k–22k',
   },
   {
     id: 'schneider-180-t',
@@ -766,6 +802,10 @@ export const LENSES: LensSpec[] = [
     lccNote: '望远（Telephoto）结构兼具 120mm 充裕像场与极低边缘色偏。',
     architecturalUseCase: '城市天际线远摄压缩、隔江超高层正立面与屋顶几何构造（等效 142mm）。',
     opticalNotes: '法兰距 173.2mm：在 Linhof 全系、Arca F-Universalis 与 Cambo Actus（长轨）上发挥最佳；Arca Pico 需切换为套装标配的 15cm 单轨（推荐配礼帽前伸板）；平板技术机则需超长专用镜筒且极易出现重心前倾微震。',
+    xianyuPriceMinRmb: 7500,
+    xianyuPriceMaxRmb: 13500,
+    xianyuPriceLabel: '¥7,500 – ¥13,500',
+    xianyuPriceNote: 'Copal #0 裸头 ¥7.5k–11.5k；带原厂长焦延伸筒套装约 ¥13k–18k',
   },
 ];
 
@@ -2537,6 +2577,10 @@ export interface PicoM645Lens {
   weightGrams: number;
   cfv100cStatus: string;
   x2d100cStatus: string;
+  xianyuPriceMinRmb: number;
+  xianyuPriceMaxRmb: number;
+  xianyuPriceLabel: string;
+  xianyuPriceNote: string;
   architecturalNote: string;
 }
 
@@ -2574,6 +2618,10 @@ export const PICO_M645_LENSES: PicoM645Lens[] = [
     weightGrams: 886,
     cfv100cStatus: '✓ 官方支持（HBD-V）',
     x2d100cStatus: '✓ 官方支持（010115 HBD-X）',
+    xianyuPriceMinRmb: 16000,
+    xianyuPriceMaxRmb: 23000,
+    xianyuPriceLabel: '¥16,000 – ¥23,000',
+    xianyuPriceNote: '稀缺蓝圈超广；极新约 ¥18k–22k，老银圈约 ¥12k–15k',
     architecturalNote:
       '超广非球面定焦（内置花瓣罩，后置插片滤镜），全幅 645 等效 17mm、44×33 等效 22mm；得益于 63.3mm 长法兰距，X2D 上可无阻碍合焦与俯仰，安全移轴约 ±7mm 需留意极边缘色散。',
   },
@@ -2596,6 +2644,10 @@ export const PICO_M645_LENSES: PicoM645Lens[] = [
     weightGrams: 1370,
     cfv100cStatus: '✓ 官方支持（无动作受限）',
     x2d100cStatus: '✓ 官方支持（无动作受限）',
+    xianyuPriceMinRmb: 20000,
+    xianyuPriceMaxRmb: 28000,
+    xianyuPriceLabel: '¥20,000 – ¥28,000',
+    xianyuPriceNote: '150MP 旗舰蓝圈广角；成色佳主流 ¥22k–27k',
     architecturalNote:
       '为 150MP 全幅 645 重新设计的旗舰广角（105mm 口径），边缘解像力远胜老款玛米亚 35mm；在 Pico + X2D 100C 上可替代受限的施耐德 35mm XL，但 1.37kg 前组分量较重须锁紧移轴阻尼。',
   },
@@ -2618,6 +2670,10 @@ export const PICO_M645_LENSES: PicoM645Lens[] = [
     weightGrams: 1220,
     cfv100cStatus: '✓ 官方支持（无动作受限）',
     x2d100cStatus: '✓ 官方支持（无动作受限）',
+    xianyuPriceMinRmb: 19000,
+    xianyuPriceMaxRmb: 26500,
+    xianyuPriceLabel: '¥19,000 – ¥26,500',
+    xianyuPriceNote: '蓝圈口碑巅峰广角；闲鱼主流 ¥20k–25k',
     architecturalNote:
       '公认飞思蓝圈系列光学素质巅峰广角之一（95mm 口径），极低畸变与超高微反差；在 44×33mm 传感器上可舒适实现 ±8–9mm 立面移轴且边角几无衰减。',
   },
@@ -2640,6 +2696,10 @@ export const PICO_M645_LENSES: PicoM645Lens[] = [
     weightGrams: 660,
     cfv100cStatus: '✓ 官方支持（无动作受限）',
     x2d100cStatus: '✓ 官方支持（无动作受限）',
+    xianyuPriceMinRmb: 10500,
+    xianyuPriceMaxRmb: 15500,
+    xianyuPriceLabel: '¥10,500 – ¥15,500',
+    xianyuPriceNote: '蓝圈轻量热门头；老银圈约 ¥6.5k–9k，蓝圈 ¥11k–15k',
     architecturalNote:
       '仅 660g 轻量高锐度小广角标头（72mm 滤镜），与 950g Pico 机身重心极为协调；等效 43.5mm 视野搭配 ±9mm 移轴非常适合建筑街景与室内透视校正。',
   },
@@ -2662,6 +2722,10 @@ export const PICO_M645_LENSES: PicoM645Lens[] = [
     weightGrams: 765,
     cfv100cStatus: '✓ 官方支持（无动作受限）',
     x2d100cStatus: '✓ 官方支持（无动作受限）',
+    xianyuPriceMinRmb: 13000,
+    xianyuPriceMaxRmb: 19000,
+    xianyuPriceLabel: '¥13,000 – ¥19,000',
+    xianyuPriceNote: 'Mark II 蓝圈约 ¥14k–19k；一代蓝/银圈约 ¥6k–9.5k',
     architecturalNote:
       '蓝圈主力标准定焦（一代为 500g 更轻，Mark II 765g 提升 150MP 边角解析），像场平坦且远心度好，在 44×33mm 上支持 ±10mm 左右接片与细腻前组俯仰。',
   },
@@ -2684,6 +2748,10 @@ export const PICO_M645_LENSES: PicoM645Lens[] = [
     weightGrams: 635,
     cfv100cStatus: '✓ 官方支持（无动作受限）',
     x2d100cStatus: '✓ 官方支持（无动作受限）',
+    xianyuPriceMinRmb: 12000,
+    xianyuPriceMaxRmb: 17500,
+    xianyuPriceLabel: '¥12,000 – ¥17,500',
+    xianyuPriceNote: '中焦大光圈名镜；老银圈约 ¥7k–10k，蓝圈 ¥12k–17k',
     architecturalNote:
       '635g 超轻大光圈中焦名镜，像场裕度进一步放大至 Ø78mm；兼顾建筑立面局部几何构图、双张平移接片与大光圈浅景深沙姆俯仰。',
   },
@@ -2706,6 +2774,10 @@ export const PICO_M645_LENSES: PicoM645Lens[] = [
     weightGrams: 835,
     cfv100cStatus: '✓ 官方支持（无动作受限）',
     x2d100cStatus: '✓ 官方支持（无动作受限）',
+    xianyuPriceMinRmb: 18000,
+    xianyuPriceMaxRmb: 25500,
+    xianyuPriceLabel: '¥18,000 – ¥25,500',
+    xianyuPriceNote: '蓝圈平场微距；流通偏少，主流 ¥19k–24k',
     architecturalNote:
       '平场无畸变微距光学设计（86mm 滤镜），像场充沛且随对焦拉近像场进一步扩大；非常适合建筑沙盘模型、建材肌理棚拍与中焦高精度平移接片。',
   },
@@ -2728,6 +2800,10 @@ export const PICO_M645_LENSES: PicoM645Lens[] = [
     weightGrams: 652,
     cfv100cStatus: '✓ 官方支持（无动作受限）',
     x2d100cStatus: '✓ 官方支持（无动作受限）',
+    xianyuPriceMinRmb: 11000,
+    xianyuPriceMaxRmb: 16000,
+    xianyuPriceLabel: '¥11,000 – ¥16,000',
+    xianyuPriceNote: '羽量级蓝圈长焦；老银圈约 ¥6k–8.5k，蓝圈 ¥11k–15.5k',
     architecturalNote:
       '仅 652g 的羽量级长焦（72mm 口径），自带调焦机构使 Pico 无需拉长导轨即可远摄合焦，Ø84mm 宽裕像场令 44×33mm 双张接片几乎无暗角压力。',
   },
@@ -2750,6 +2826,10 @@ export const PICO_M645_LENSES: PicoM645Lens[] = [
     weightGrams: 1658,
     cfv100cStatus: '✓ 官方支持（建议配镜托）',
     x2d100cStatus: '✓ 官方支持（建议配镜托）',
+    xianyuPriceMinRmb: 25000,
+    xianyuPriceMaxRmb: 35000,
+    xianyuPriceLabel: '¥25,000 – ¥35,000',
+    xianyuPriceNote: '内对焦大口径蓝圈王者；闲鱼稀缺，极新约 ¥28k–35k',
     architecturalNote:
       '内对焦超大口径 150mm 光学王者（95mm 滤镜，1.66kg），全开即具备极高解析力；装于 950g Pico 时重度前倾，建议在 15cm 套装导轨上加装前端支撑。',
   },
@@ -2772,6 +2852,10 @@ export const PICO_M645_LENSES: PicoM645Lens[] = [
     weightGrams: 1600,
     cfv100cStatus: '✓ 官方支持（配脚架环）',
     x2d100cStatus: '✓ 官方支持（配脚架环）',
+    xianyuPriceMinRmb: 18000,
+    xianyuPriceMaxRmb: 27000,
+    xianyuPriceLabel: '¥18,000 – ¥27,000',
+    xianyuPriceNote: '远摄蓝圈；成色价差大，银圈版约 ¥12k–16k',
     architecturalNote:
       '城市天际线远摄与隔岸高层立面正射压缩主力（等效 190mm），望远光路带来 Ø88mm 充沛像场，建议依托镜头脚架环承重以杜绝长焦微震。',
   },
@@ -2794,6 +2878,10 @@ export const PICO_M645_LENSES: PicoM645Lens[] = [
     weightGrams: 1860,
     cfv100cStatus: '✓ 官方支持（重型前组）',
     x2d100cStatus: '✓ 官方支持（重型前组）',
+    xianyuPriceMinRmb: 28000,
+    xianyuPriceMaxRmb: 39000,
+    xianyuPriceLabel: '¥28,000 – ¥39,000',
+    xianyuPriceNote: '重型旗舰蓝圈变焦；闲鱼极少见，极新约 ¥32k–38k',
     architecturalNote:
       '覆盖 32–63mm 常用建筑焦段的高解析变焦（105mm 口径，1.86kg），外拍构图灵活但体积重量庞大，在 Pico 前组移轴时务必锁紧齿轮并辅助承托。',
   },
@@ -2816,6 +2904,10 @@ export const PICO_M645_LENSES: PicoM645Lens[] = [
     weightGrams: 1800,
     cfv100cStatus: '✓ 官方支持（配脚架环）',
     x2d100cStatus: '✓ 官方支持（配脚架环）',
+    xianyuPriceMinRmb: 18000,
+    xianyuPriceMaxRmb: 26000,
+    xianyuPriceLabel: '¥18,000 – ¥26,000',
+    xianyuPriceNote: '蓝圈长焦变焦；银圈版约 ¥10k–14k',
     architecturalNote:
       '画质直逼定焦的中长焦建筑变焦（95mm 滤镜，1.80kg），全焦段保持约 Ø76mm 645 像场，适合户外快速切换立面构图与轻度俯仰/移轴。',
   },
@@ -2840,6 +2932,10 @@ export const PICO_M645_LENSES: PicoM645Lens[] = [
     weightGrams: 885,
     cfv100cStatus: '✓ 官方支持（010915+010500）',
     x2d100cStatus: '✓ 官方支持（010915+010500）',
+    xianyuPriceMinRmb: 7500,
+    xianyuPriceMaxRmb: 11000,
+    xianyuPriceLabel: '¥7,500 – ¥11,000',
+    xianyuPriceNote: '与飞思 28D 同源无镜间快门；高性价比超广',
     architecturalNote:
       '与飞思 28mm D 同源的 14 片 10 组非球面超广角（无镜间快门故二手价更亲民）；在 Pico 上配合电子快门使用体验一致，极边缘大移轴建议拍 LCC。',
   },
@@ -2862,6 +2958,10 @@ export const PICO_M645_LENSES: PicoM645Lens[] = [
     weightGrams: 480,
     cfv100cStatus: '✓ 官方支持（010915+010500）',
     x2d100cStatus: '✓ 官方支持（010915+010500）',
+    xianyuPriceMinRmb: 3800,
+    xianyuPriceMaxRmb: 6200,
+    xianyuPriceLabel: '¥3,800 – ¥6,200',
+    xianyuPriceNote: 'D 版约 ¥4.8k–6.2k；老 AF 非 D 版约 ¥2.8k–3.8k',
     architecturalNote:
       '仅 480g 超轻量广角（比蓝圈 35 LS 轻近 900g！），非常适合 Pico 轻装徒步；像场贴近 645 基准 Ø70mm，收至 f/11 下可在 44×33mm 上安全移轴 ±5–7mm。',
   },
@@ -2884,6 +2984,10 @@ export const PICO_M645_LENSES: PicoM645Lens[] = [
     weightGrams: 530,
     cfv100cStatus: '✓ 官方支持（010915+010500）',
     x2d100cStatus: '✓ 官方支持（010915+010500）',
+    xianyuPriceMinRmb: 3200,
+    xianyuPriceMaxRmb: 5200,
+    xianyuPriceLabel: '¥3,200 – ¥5,200',
+    xianyuPriceNote: 'D 版约 ¥4k–5.2k；老 AF 版约 ¥2.2k–3.2k',
     architecturalNote:
       '530g 轻量 35mm 等效建筑小广角（67mm 口径），浮动镜组确保近远距像场稳定；较蓝圈 45 LS 轻便一半以上，性价比突出。',
   },
@@ -2906,6 +3010,10 @@ export const PICO_M645_LENSES: PicoM645Lens[] = [
     weightGrams: 840,
     cfv100cStatus: '✓ 官方支持（010915+010500）',
     x2d100cStatus: '✓ 官方支持（010915+010500）',
+    xianyuPriceMinRmb: 5500,
+    xianyuPriceMaxRmb: 8500,
+    xianyuPriceLabel: '¥5,500 – ¥8,500',
+    xianyuPriceNote: '飞思 120D 同源微距神镜；极新约 ¥7.5k–8.5k',
     architecturalNote:
       '与飞思 120mm D 共享传奇 1:1 平场微距光路，无穷远至微距全程锐度惊人且像场宽大，是 Pico 建筑细部与静物棚拍的高性价比神镜。',
   },
@@ -2930,6 +3038,10 @@ export const PICO_M645_LENSES: PicoM645Lens[] = [
     weightGrams: 450,
     cfv100cStatus: '✓ 直装机械控光圈（010915）',
     x2d100cStatus: '✓ 直装机械控光圈（010915）',
+    xianyuPriceMinRmb: 1800,
+    xianyuPriceMaxRmb: 3000,
+    xianyuPriceLabel: '¥1,800 – ¥3,000',
+    xianyuPriceNote: 'N 版镀膜约 ¥2.2k–3k；老 C 版约 ¥1.5k–2k',
     architecturalNote:
       '自带物理光圈环无需外接 010500 供电盒，450g 极轻便携；建议收至 f/11 使用，极边缘解析略逊于蓝圈 35 LS，但二手价格仅为其零头。',
   },
@@ -2952,6 +3064,10 @@ export const PICO_M645_LENSES: PicoM645Lens[] = [
     weightGrams: 475,
     cfv100cStatus: '✓ 直装机械控光圈（010915）',
     x2d100cStatus: '✓ 直装机械控光圈（010915）',
+    xianyuPriceMinRmb: 1500,
+    xianyuPriceMaxRmb: 2500,
+    xianyuPriceLabel: '¥1,500 – ¥2,500',
+    xianyuPriceNote: '67mm 口径 N 版约 ¥1.8k–2.5k；闲鱼现货充裕',
     architecturalNote:
       '技术机转接圈口碑极高的经典小广角（N 版 67mm 口径镀膜升级），纯机械光圈与顺滑阻尼在 Pico 上体验纯粹，44×33mm 可流畅完成 ±7–8mm 移轴接片。',
   },
@@ -2974,6 +3090,10 @@ export const PICO_M645_LENSES: PicoM645Lens[] = [
     weightGrams: 330,
     cfv100cStatus: '✓ 直装机械控光圈（010915）',
     x2d100cStatus: '✓ 直装机械控光圈（010915）',
+    xianyuPriceMinRmb: 1200,
+    xianyuPriceMaxRmb: 2000,
+    xianyuPriceLabel: '¥1,200 – ¥2,000',
+    xianyuPriceNote: '330g 羽量挂机性价比之王；极新约 ¥1.8k–2k',
     architecturalNote:
       '全系列最轻巧定焦（仅 330g！），装在 Pico 上几乎无前倾负担；像场平整达 Ø74mm，是轻量化城市建筑漫步与俯仰接片极佳挂机头。',
   },
@@ -2996,6 +3116,10 @@ export const PICO_M645_LENSES: PicoM645Lens[] = [
     weightGrams: 420,
     cfv100cStatus: '✓ 直装机械控光圈（010915）',
     x2d100cStatus: '✓ 直装机械控光圈（010915）',
+    xianyuPriceMinRmb: 3200,
+    xianyuPriceMaxRmb: 4800,
+    xianyuPriceLabel: '¥3,200 – ¥4,800',
+    xianyuPriceNote: '热门大光圈转接神头；N 版极新常达 ¥4.2k–4.8k',
     architecturalNote:
       '传奇中画幅 f/1.9 超大光圈标头（仅 420g），在 Pico 上结合前组 ±10° Orbix 俯仰可创作独特极浅斜焦面建筑小品，收至 f/8 后全像场锐利扎实。',
   },
@@ -3018,6 +3142,10 @@ export const PICO_M645_LENSES: PicoM645Lens[] = [
     weightGrams: 835,
     cfv100cStatus: '✓ 直装机械控光圈（010915）',
     x2d100cStatus: '✓ 直装机械控光圈（010915）',
+    xianyuPriceMinRmb: 2600,
+    xianyuPriceMaxRmb: 4200,
+    xianyuPriceLabel: '¥2,600 – ¥4,200',
+    xianyuPriceNote: '亿级像素口碑微距；镜片通透无雾极新约 ¥3.5k–4.2k',
     architecturalNote:
       '玛米亚 645 手动时代最受亿级像素玩家推崇的神镜：纯机械光圈环零供电依赖，双行程精密调焦配 Ø82mm 宽像场，建筑细部与产品静物无可挑剔。',
   },
@@ -3040,6 +3168,10 @@ export const PICO_M645_LENSES: PicoM645Lens[] = [
     weightGrams: 1100,
     cfv100cStatus: '✓ 直装机械控光圈（010915）',
     x2d100cStatus: '✓ 直装机械控光圈（010915）',
+    xianyuPriceMinRmb: 4200,
+    xianyuPriceMaxRmb: 6800,
+    xianyuPriceLabel: '¥4,200 – ¥6,800',
+    xianyuPriceNote: '复消色差 A 版稀缺；无开胶通透极新约 ¥5.5k–6.8k',
     architecturalNote:
       '含低色散镜片的复消色差（APO）远摄名镜（1.1kg，内置遮光罩），即使在一亿像素传感器边缘也几乎零紫边，Ø88mm 大像场可畅享远距建筑立面平移拼接。',
   },
@@ -3048,4 +3180,8 @@ export const PICO_M645_LENSES: PicoM645Lens[] = [
 export const GENERATED_IMAGES = {
   heroCamera: heroCameraImg,
   archFacade: archFacadeImg,
+  alpaPancakeStudio: alpaPancakeStudioImg,
+  camboActusX2dStudio: camboActusX2dStudioImg,
+  linhofTechnoStudio: linhofTechnoStudioImg,
+  monorailTeleStudio: monorailTeleStudioImg,
 };
