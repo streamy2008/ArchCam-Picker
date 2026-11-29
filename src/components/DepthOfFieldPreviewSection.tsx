@@ -535,7 +535,7 @@ export const DepthOfFieldPreviewSection: React.FC<DepthOfFieldPreviewSectionProp
                         y={groundY + 18}
                         textAnchor="middle"
                         fontSize="9.5"
-                        fontFamily="IBM Plex Mono, monospace"
+                        fontFamily="IBM Plex Mono, Noto Serif SC, Source Han Serif SC, serif"
                         fill="#525866"
                       >
                         {d === 0 ? '机位' : `${d}m`}
@@ -632,7 +632,7 @@ export const DepthOfFieldPreviewSection: React.FC<DepthOfFieldPreviewSectionProp
                         y={Math.min(svgH - 6, hingeY + 3)}
                         fontSize="9.5"
                         fontWeight="600"
-                        fontFamily="IBM Plex Mono, monospace"
+                        fontFamily="IBM Plex Mono, Noto Serif SC, Source Han Serif SC, serif"
                         fill="#C8281E"
                       >
                         铰链点 J={dof.hingeDistanceM}m

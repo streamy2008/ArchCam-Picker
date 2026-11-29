@@ -418,6 +418,7 @@ export const TechnicalSpecRadarSection: React.FC<TechnicalSpecRadarSectionProps>
                         fill: '#111315',
                         fontSize: 13,
                         fontWeight: 600,
+                        fontFamily: 'var(--font-sans)',
                       }}
                     />
                     <PolarRadiusAxis

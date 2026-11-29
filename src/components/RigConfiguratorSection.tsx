@@ -783,7 +783,7 @@ export const RigConfiguratorSection: React.FC<RigConfiguratorSectionProps> = ({
                     y={54}
                     textAnchor="middle"
                     fontSize="9.5"
-                    fontFamily="IBM Plex Mono, monospace"
+                    fontFamily="IBM Plex Mono, Noto Serif SC, Source Han Serif SC, serif"
                     fill="#111315"
                   >
                     接板面 {effectiveMountMm.toFixed(1)}mm
@@ -843,7 +843,7 @@ export const RigConfiguratorSection: React.FC<RigConfiguratorSectionProps> = ({
                     textAnchor="middle"
                     fontSize="10"
                     fontWeight="600"
-                    fontFamily="IBM Plex Mono, monospace"
+                    fontFamily="IBM Plex Mono, Noto Serif SC, Source Han Serif SC, serif"
                     fill={
                       hasInterference
                         ? '#C8281E'
@@ -890,7 +890,7 @@ export const RigConfiguratorSection: React.FC<RigConfiguratorSectionProps> = ({
                           textAnchor="middle"
                           fontSize="9.5"
                           fontWeight="700"
-                          fontFamily="IBM Plex Mono, Noto Sans SC, sans-serif"
+                          fontFamily="IBM Plex Mono, Noto Serif SC, Source Han Serif SC, serif"
                           fill="#FFFFFF"
                         >
                           ✕ 物理撞击/干涉区

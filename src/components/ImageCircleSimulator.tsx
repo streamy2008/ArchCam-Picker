@@ -505,7 +505,7 @@ export const ImageCircleSimulator: React.FC<ImageCircleSimulatorProps> = ({
                   textAnchor="middle"
                   fontSize="10.5"
                   fontWeight="600"
-                  fontFamily="IBM Plex Mono, monospace"
+                  fontFamily="IBM Plex Mono, Noto Serif SC, Source Han Serif SC, serif"
                   fill="#111315"
                 >
                   Ø{coverage.effectiveImageCircleMm}mm {customImageCircleMm !== null ? '自定义测算像场' : '镜头像场极限'}
@@ -515,7 +515,7 @@ export const ImageCircleSimulator: React.FC<ImageCircleSimulatorProps> = ({
                   y={cy + sweetRadiusPx - 6}
                   textAnchor="middle"
                   fontSize="9.5"
-                  fontFamily="IBM Plex Mono, monospace"
+                  fontFamily="IBM Plex Mono, Noto Serif SC, Source Han Serif SC, serif"
                   fill="#15803D"
                 >
                   92% 锐度甜蜜区 Ø{(coverage.sweetSpotRadiusMm * 2).toFixed(1)}mm
