@@ -1,9 +1,5 @@
 import heroCameraImg from '../assets/images/swiss_tech_camera_still_life_1795935197530.jpg';
 import archFacadeImg from '../assets/images/arch_facade_modern_tower_1795854209695.jpg';
-import alpaPancakeStudioImg from '../assets/images/alpa_pancake_cfv_studio_1795950510953.jpg';
-import camboActusX2dStudioImg from '../assets/images/cambo_actus_x2d_studio_1795950513561.jpg';
-import linhofTechnoStudioImg from '../assets/images/linhof_techno_cfv_studio_1795950514267.jpg';
-import monorailTeleStudioImg from '../assets/images/monorail_tele_cfv_studio_1795950517900.jpg';
 
 export type BrandId = 'ALPA' | 'Cambo' | 'Arca-Swiss' | 'Linhof';
 export type CameraArchitecture = 'pancake' | 'folding-bellows' | 'monorail-bellows';
@@ -3180,8 +3176,4 @@ export const PICO_M645_LENSES: PicoM645Lens[] = [
 export const GENERATED_IMAGES = {
   heroCamera: heroCameraImg,
   archFacade: archFacadeImg,
-  alpaPancakeStudio: alpaPancakeStudioImg,
-  camboActusX2dStudio: camboActusX2dStudioImg,
-  linhofTechnoStudio: linhofTechnoStudioImg,
-  monorailTeleStudio: monorailTeleStudioImg,
 };

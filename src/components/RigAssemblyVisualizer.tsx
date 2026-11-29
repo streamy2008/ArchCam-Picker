@@ -2,15 +2,12 @@ import React, { useId, useState } from 'react';
 import {
   ArrowUpDown,
   Camera,
-  Layers,
   ShieldAlert,
   CheckCircle2,
-  Image as ImageIcon,
 } from 'lucide-react';
 import {
   CameraModel,
   DigitalBackend,
-  GENERATED_IMAGES,
   LensBoardOption,
   LensSpec,
 } from '../data/equipment';
@@ -37,56 +34,6 @@ interface RigAssemblyVisualizerProps {
   interferenceBadge?: string;
   totalWeightGrams?: number;
   compact?: boolean;
-}
-
-interface MatchedPhoto {
-  src: string;
-  title: string;
-  caption: string;
-}
-
-function getMatchedStudioPhoto(
-  camera: CameraModel,
-  backend: DigitalBackend,
-  focalLengthMm: number,
-  mountStyle: CustomPreviewLens['mountStyle']
-): MatchedPhoto {
-  if (camera.architecture === 'pancake') {
-    return {
-      src: GENERATED_IMAGES.alpaPancakeStudio,
-      title: `${camera.brand} 平板刚性架构 · 静物参考`,
-      caption: `展示平板式精密移轴机身搭配哈苏数字后端与 Copal #0 调焦镜筒的实机比例与质感。`,
-    };
-  }
-  if (camera.architecture === 'folding-bellows') {
-    return {
-      src: GENERATED_IMAGES.linhofTechnoStudio,
-      title: `${camera.brand} 折叠皮腔架构 · 静物参考`,
-      caption: `展示德系折叠折床导轨、双镀铬支臂、广角皮腔与哈苏 CFV 后背的实机搭配。`,
-    };
-  }
-  if (
-    camera.id === 'cambo-actus' ||
-    (backend.id === 'x2d100c' && mountStyle === 'canon-tse')
-  ) {
-    return {
-      src: GENERATED_IMAGES.camboActusX2dStudio,
-      title: `微单轨皮腔 × X2D 100C × TS-E · 静物参考`,
-      caption: `展示紧凑单轨皮腔机身直挂哈苏 X2D 100C 机身与佳能红圈移轴镜头的实机形态。`,
-    };
-  }
-  if (camera.id === 'arca-pico' && focalLengthMm < 150) {
-    return {
-      src: GENERATED_IMAGES.heroCamera,
-      title: `Arca-Swiss Pico 单轨系统 · 静物参考`,
-      caption: `展示银色阳极氧化毫米刻度导轨、铜质微调旋钮与磁吸皮革皮腔的经典瑞士工艺。`,
-    };
-  }
-  return {
-    src: GENERATED_IMAGES.monorailTeleStudio,
-    title: `光学导轨单轨系统 × 中长焦 · 静物参考`,
-    caption: `展示单轨技术相机延伸皮腔搭配哈苏 CFV 100C 与中长焦镜筒的完整光路比例。`,
-  };
 }
 
 function resolveLensVisual(lens: LensSpec, customLens?: CustomPreviewLens | null): CustomPreviewLens {
@@ -117,17 +64,10 @@ export const RigAssemblyVisualizer: React.FC<RigAssemblyVisualizerProps> = ({
   compact = false,
 }) => {
   const uid = useId().replace(/:/g, '');
-  const [viewMode, setViewMode] = useState<'assembly' | 'photo'>('assembly');
   const [previewRise, setPreviewRise] = useState<boolean>(false);
 
   const activeLens = resolveLensVisual(lens, customLens);
   const boardOffset = board?.axialOffsetMm ?? 0;
-  const matchedPhoto = getMatchedStudioPhoto(
-    camera,
-    backend,
-    activeLens.focalLengthMm,
-    activeLens.mountStyle
-  );
 
   // ---- Geometric Parametric Layout (viewBox 0 0 720 330) ----
   // Optical Axis Y = 162, Plinth top Y = 278
@@ -281,9 +221,9 @@ export const RigAssemblyVisualizer: React.FC<RigAssemblyVisualizerProps> = ({
           )}
         </div>
 
-        {/* Mode & Rise Controls */}
-        <div className="flex items-center gap-1.5 shrink-0">
-          {viewMode === 'assembly' && !compact && (
+        {/* Rise Control */}
+        {!compact && (
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => setPreviewRise((v) => !v)}
@@ -296,76 +236,12 @@ export const RigAssemblyVisualizer: React.FC<RigAssemblyVisualizerProps> = ({
               <ArrowUpDown className="w-3 h-3" aria-hidden="true" />
               <span>{previewRise ? '竖移 +15mm' : '竖移预览'}</span>
             </button>
-          )}
-
-          <div
-            className="inline-flex p-0.5 bg-[#E9ECEF] border border-[#DEE2E6] rounded-[2px]"
-            role="tablist"
-            aria-label="合体图像显示模式"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={viewMode === 'assembly'}
-              onClick={() => setViewMode('assembly')}
-              className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold rounded-[2px] transition-colors ${
-                viewMode === 'assembly'
-                  ? 'bg-[#111315] text-white'
-                  : 'text-[#525866] hover:text-[#111315]'
-              }`}
-            >
-              <Layers className="w-3 h-3" aria-hidden="true" />
-              <span>实时合体图</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={viewMode === 'photo'}
-              onClick={() => setViewMode('photo')}
-              className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold rounded-[2px] transition-colors ${
-                viewMode === 'photo'
-                  ? 'bg-[#111315] text-white'
-                  : 'text-[#525866] hover:text-[#111315]'
-              }`}
-            >
-              <ImageIcon className="w-3 h-3" aria-hidden="true" />
-              <span>静物实拍</span>
-            </button>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Main Visual Stage */}
-      {viewMode === 'photo' ? (
-        <div className="relative bg-[#ECEEF0]">
-          <div className={compact ? 'aspect-[21/9] overflow-hidden' : 'aspect-[16/9] overflow-hidden'}>
-            <img
-              src={matchedPhoto.src}
-              alt={`${camera.name} 搭配 ${activeLens.name} 与 ${backend.shortName} 静物实拍参考`}
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover object-center"
-            />
-          </div>
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#111315]/85 via-[#111315]/45 to-transparent px-4 pt-8 pb-3 text-white flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-xs font-bold tracking-tight">
-                {matchedPhoto.title} · {camera.name} + {activeLens.shortName}
-              </p>
-              <p className="text-[11px] text-white/80 leading-snug mt-0.5">
-                {matchedPhoto.caption}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setViewMode('assembly')}
-              className="self-start sm:self-auto px-2.5 py-1 text-[11px] font-semibold bg-white/95 text-[#111315] hover:bg-white rounded-[2px] whitespace-nowrap shrink-0"
-            >
-              返回实时 1:1 合体图
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="relative overflow-hidden">
+      <div className="relative overflow-hidden">
           <svg
             viewBox={compact ? '60 34 590 264' : '0 0 720 330'}
             className={`w-full h-auto block select-none ${compact ? 'max-h-[220px]' : ''}`}
@@ -1442,29 +1318,7 @@ export const RigAssemblyVisualizer: React.FC<RigAssemblyVisualizerProps> = ({
               </g>
             )}
           </svg>
-
-          {/* Compact Corner Studio Photo Quick-Switch Thumbnail */}
-          {!compact && (
-            <button
-              type="button"
-              onClick={() => setViewMode('photo')}
-              title="点击切换为静物棚拍参考图"
-              className="hidden sm:flex items-center gap-2 absolute right-3 bottom-3 p-1.5 pr-2.5 bg-white/95 backdrop-blur-sm border border-[#DEE2E6] hover:border-[#111315] rounded-[3px] shadow-sm transition-colors"
-            >
-              <img
-                src={matchedPhoto.src}
-                alt="静物棚拍缩略图"
-                referrerPolicy="no-referrer"
-                className="w-12 h-8 object-cover rounded-[2px] shrink-0"
-              />
-              <div className="text-left leading-tight">
-                <div className="text-[10px] font-bold text-[#111315]">静物实拍参考</div>
-                <div className="text-[9px] text-[#525866]">点击切换大图</div>
-              </div>
-            </button>
-          )}
-        </div>
-      )}
+      </div>
 
       {/* Bottom Pairing Telemetry Strip */}
       <div className="px-3.5 sm:px-4 py-2 bg-[#F8F9FA] border-t border-[#DEE2E6] flex flex-wrap items-center justify-between gap-2 text-[11px]">
