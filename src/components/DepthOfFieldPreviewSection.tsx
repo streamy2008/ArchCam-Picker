@@ -74,8 +74,8 @@ export const DepthOfFieldPreviewSection: React.FC<DepthOfFieldPreviewSectionProp
   const pofSlope = (camY - hingeY) / Math.max(12, focusX - camX);
   const pofEndY = hingeY + pofSlope * (pofEndX - camX);
 
-  // Wedge half-spread visually scaled from dof.wedgeHalfAngleDeg
-  const wedgeSpreadRad = ((Math.min(22, Math.max(1.2, dof.wedgeHalfAngleDeg * 2.4))) * Math.PI) / 180;
+  // Wedge half-spread visually reflecting exact dof.wedgeHalfAngleDeg
+  const wedgeSpreadRad = ((Math.min(26, Math.max(1.5, dof.wedgeHalfAngleDeg))) * Math.PI) / 180;
   const pofAngleRad = Math.atan(pofSlope);
   const upperEndY = hingeY + Math.tan(pofAngleRad - wedgeSpreadRad) * (pofEndX - camX);
   const lowerEndY = hingeY + Math.tan(pofAngleRad + wedgeSpreadRad) * (pofEndX - camX);

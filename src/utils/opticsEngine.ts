@@ -1046,26 +1046,31 @@ export function computeDepthOfFieldAndTilt(
   const hingeDistanceM =
     tiltDeg > 0.05 ? Number((f / 1000 / Math.sin(tiltRad)).toFixed(2)) : null;
 
-  // Angular half-thickness of the Scheimpflug sharp wedge (radians -> deg)
-  // From Merklinger: vertical tolerance at hinge plane is ± (N * c) * (J / f) => angular spread ≈ arctan(N * c / f)
-  // More precisely for tilted PoF: tan(Δα) ≈ (N * c) / f * (distance factor)
-  const wedgeHalfAngleRad = Math.atan((aperture * cocMm) / f);
+  // Exact Merklinger Scheimpflug wedge angular half-thickness:
+  // Perturbing sensor image distance by ±(N * c) pivots the Plane of Focus around the Hinge Line (J)
+  // by Δ(tan α) = ± (N * c * J_mm) / f^2
+  const hingeMm = hingeDistanceM !== null ? hingeDistanceM * 1000 : null;
+  const pofTan = hingeDistanceM !== null ? hingeDistanceM / Math.max(0.1, focusDistanceM) : 0;
+  const wedgeDeltaTan =
+    hingeMm !== null ? (aperture * cocMm * hingeMm) / (f * f) : (aperture * cocMm) / f;
+  const wedgeHalfAngleRad =
+    hingeMm !== null
+      ? (Math.atan(pofTan + wedgeDeltaTan) - Math.atan(pofTan - wedgeDeltaTan)) / 2
+      : Math.atan((aperture * cocMm) / f);
   const wedgeHalfAngleDeg = Number(((wedgeHalfAngleRad * 180) / Math.PI).toFixed(2));
 
   // Angle of Plane of Focus relative to horizontal:
   // PoF passes through Hinge Point (x=0, y = H_cam - J) and Focus Point (x=focusDistanceM, y = H_cam)
-  // wait: Hinge is J below optical axis (which is at y = H_cam), so Hinge Y = H_cam - J.
-  // When J == H_cam (optimal tilt), Hinge is on the ground (y=0) and if focused at infinity, PoF is horizontal along ground!
-  // For finite focusDistanceM along optical axis (y=H_cam), PoF rises from (0, H_cam - J) through (focusDistanceM, H_cam)
+  // When J == H_cam (optimal tilt), Hinge is on the ground (y=0); adjusting focus distance pitches PoF up/down around Hinge
   const planePitchDeg =
     hingeDistanceM !== null
       ? Number(((Math.atan2(hingeDistanceM, focusDistanceM) * 180) / Math.PI).toFixed(1))
       : 90;
 
   // Evaluate 3 real-world architectural depth planes for visual DoF preview:
-  // 1) Foreground plaza detail (2.5m ahead, on ground y=0.2m)
-  // 2) Midground colonnade / atrium entrance (12m ahead, y=2.0m)
-  // 3) Background architectural facade tower (45m ahead, y=14m)
+  // 1) Foreground plaza detail (2.5m ahead, on ground y=0.25m)
+  // 2) Midground colonnade / atrium entrance (12m ahead, y=2.2m)
+  // 3) Background architectural facade tower (45m ahead, y=16.0m)
   const rawSamples: {
     id: 'foreground' | 'midground' | 'background';
     label: string;
@@ -1079,28 +1084,23 @@ export function computeDepthOfFieldAndTilt(
 
   const samplePlanes = rawSamples.map((sample) => {
     let cocAtSensorMm: number;
-    if (tiltDeg <= 0.05 || hingeDistanceM === null) {
+    if (tiltDeg <= 0.05 || hingeDistanceM === null || hingeMm === null) {
       // Standard thin-lens defocus CoC: c = (f^2 / (N * (s - f))) * |d - s| / d
       const dMm = sample.distanceM * 1000;
       cocAtSensorMm =
         (f * f) / (aperture * Math.max(10, sMm - f)) * (Math.abs(dMm - sMm) / dMm);
     } else {
-      // Scheimpflug wedge distance from tilted plane of focus:
-      // Hinge point at (x=0, y = cameraHeightM - hingeDistanceM).
-      // Plane of focus passes through Hinge (0, yH) and (focusDistanceM, cameraHeightM)
-      // Wait: if focused near infinity (focusDistanceM >= 35) with optimal tilt J≈H_cam,
-      // the tilted PoF runs nearly horizontally along the ground (from 2.5m foreground to 45m base),
-      // while high tower top sits at small angular offset above PoF!
+      // Exact Merklinger Scheimpflug defocus CoC:
+      // c_sensor = (f^2 / (N * J_mm)) * |(y - yHinge) / x - J / s|
+      // Continuously reduces to standard thin-lens CoC as tilt -> 0 (J -> ∞)
       const yHinge = cameraHeightM - hingeDistanceM;
-      const pofAngle = Math.atan2(cameraHeightM - yHinge, focusDistanceM);
-      const sampleAngle = Math.atan2(sample.heightM - yHinge, sample.distanceM);
-      const angularDiffRad = Math.abs(sampleAngle - pofAngle);
-      // CoC proportional to angular separation relative to wedge half-angle
-      cocAtSensorMm = (angularDiffRad / Math.max(0.001, wedgeHalfAngleRad)) * cocMm;
+      const sampleTan = (sample.heightM - yHinge) / sample.distanceM;
+      const tanDiff = Math.abs(sampleTan - pofTan);
+      cocAtSensorMm = ((f * f) / (aperture * hingeMm)) * tanDiff;
     }
 
     const isSharp = cocAtSensorMm <= cocMm * 1.05;
-    // Map CoC ratio to tasteful visual CSS blur (0px when sharp, up to 9px when heavily out of focus)
+    // Map CoC ratio to tasteful visual CSS blur (0px when sharp, up to 9.5px when heavily out of focus)
     const ratio = Math.max(0, cocAtSensorMm / cocMm - 0.85);
     const blurPx = Number(Math.min(9.5, ratio * 1.45).toFixed(2));
 

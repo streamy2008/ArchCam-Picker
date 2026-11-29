@@ -114,7 +114,7 @@ input[type="range"].precision-slider::-moz-range-thumb {
 /* Larger touch-friendly micrometer thumb on mobile touchscreens */
 @media (pointer: coarse) {
   input[type="range"].precision-slider {
-    height: 6px;
+    height: 28px;
     padding: 12px 0;
     background-clip: content-box;
   }
