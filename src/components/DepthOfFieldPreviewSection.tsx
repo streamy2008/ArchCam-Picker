@@ -312,7 +312,15 @@ export const DepthOfFieldPreviewSection: React.FC<DepthOfFieldPreviewSectionProp
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => onChangeTiltDeg(Math.min(6, dof.optimalGroundTiltDeg))}
+                      onClick={() => {
+                        const optimalTilt = Math.min(6, dof.optimalGroundTiltDeg);
+                        onChangeTiltDeg(optimalTilt);
+                        const idealFocus = Math.min(
+                          60,
+                          Math.max(2, Number((cameraHeightM / 0.21).toFixed(1)))
+                        );
+                        onChangeFocusDistance(idealFocus);
+                      }}
                       className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium bg-[#111315] text-white hover:bg-[#C8281E] rounded-[2px] transition-colors"
                     >
                       <Sparkles className="w-3 h-3" aria-hidden="true" />
