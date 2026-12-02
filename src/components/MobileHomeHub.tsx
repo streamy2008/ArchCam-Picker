@@ -18,6 +18,7 @@ import {
   BackendId,
   CAMERAS,
   CameraModel,
+  CONTAX_645_LENSES,
   DigitalBackend,
   LensBoardOption,
   LENSES,
@@ -61,7 +62,7 @@ interface QuickSearchResult {
   action: () => void;
 }
 
-const QUICK_SEARCH_CHIPS = ['38 XL', 'Pico', '蓝圈', 'HC 报价', 'Techno', '010915'];
+const QUICK_SEARCH_CHIPS = ['38 XL', 'Pico', '康泰时', '蓝圈', 'HC 报价', 'Techno'];
 
 export const MobileHomeHub: React.FC<MobileHomeHubProps> = ({
   camera,
@@ -139,9 +140,24 @@ export const MobileHomeHub: React.FC<MobileHomeHubProps> = ({
           id: `m645-${m.id}`,
           category: 'Pico · 飞思/玛米亚 M645',
           title: m.model,
-          subtitle: `${m.imageCircleLabel} · 44×33 移轴 ${m.safeShift4433Label} · ${m.xianyuPriceNote}`,
+          subtitle: `${m.imageCircleLabel} · ${m.weightGrams}g · 移轴 ${m.safeShift4433Label}`,
           badge: m.xianyuPriceLabel,
           action: () => onOpenCatalogSubTab('pico-m645'),
+        });
+      }
+    }
+
+    // 5. Match 9 Contax 645 Carl Zeiss T*
+    for (const c of CONTAX_645_LENSES) {
+      const hay = `康泰时 contax 645 c645 蔡司 carl zeiss distagon planar sonnar apotessar vario 成像圈 重量 闲鱼 报价 ${c.model} ${c.categoryLabel} ${c.focalLengthLabel} ${c.imageCircleMm} ${c.weightGrams}g ${c.xianyuPriceLabel}`.toLowerCase();
+      if (hay.includes(q)) {
+        results.push({
+          id: `c645-${c.id}`,
+          category: '康泰时 645 蔡司 T*',
+          title: c.model,
+          subtitle: `${c.imageCircleLabel} · ${c.weightGrams}g · 44×33 移轴 ${c.safeShift4433Label}`,
+          badge: c.xianyuPriceLabel,
+          action: () => onOpenCatalogSubTab('contax-645'),
         });
       }
     }
@@ -385,6 +401,21 @@ export const MobileHomeHub: React.FC<MobileHomeHubProps> = ({
               <div className="text-xs font-bold text-[#111315]">Pico · 哈苏 HC/HCD</div>
               <p className="text-[11px] text-[#525866] leading-snug">
                 010909 适配明细与闲鱼二手实时价区
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onOpenCatalogSubTab('contax-645')}
+              className="text-left p-3.5 bg-white border border-[#DEE2E6] active:border-[#111315] rounded-[3px] space-y-1.5 min-h-[92px]"
+            >
+              <div className="flex items-center justify-between">
+                <Aperture className="w-4 h-4 text-[#926B1F]" aria-hidden="true" />
+                <span className="text-[10px] tabular-nums-mono text-[#926B1F] font-semibold">9 支</span>
+              </div>
+              <div className="text-xs font-bold text-[#111315]">康泰时 645 蔡司</div>
+              <p className="text-[11px] text-[#525866] leading-snug">
+                全系参数、Ø72–90mm 成像圈、重量与闲鱼价
               </p>
             </button>
 

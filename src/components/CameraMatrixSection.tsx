@@ -17,6 +17,8 @@ import {
   CameraArchitecture,
   CAMERAS,
   CameraModel,
+  CONTAX_645_LENSES,
+  CONTAX_645_SYSTEM_REQ,
   LENSES,
   OFFICIAL_CAMERA_LENS_MATRIX,
   PICO_HASSELBLAD_H_LENSES,
@@ -37,6 +39,7 @@ export type MatrixSubTab =
   | 'official-lenses'
   | 'pico-hc-hcd'
   | 'pico-m645'
+  | 'contax-645'
   | 'cameras'
   | 'boards';
 
@@ -125,6 +128,12 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
   const [m645Sort, setM645Sort] = useState<
     'default' | 'ic-desc' | 'price-asc' | 'price-desc' | 'weight-asc'
   >('default');
+  const [contaxCategoryFilter, setContaxCategoryFilter] = useState<
+    'ALL' | 'wide' | 'standard-macro' | 'tele' | 'zoom'
+  >('ALL');
+  const [contaxSort, setContaxSort] = useState<
+    'default' | 'ic-desc' | 'weight-asc' | 'price-asc' | 'price-desc'
+  >('default');
   const [officialBackendView, setOfficialBackendView] = useState<BackendId>(selectedBackendId);
   const [inspectedCell, setInspectedCell] = useState<{ cameraId: string; lensId: string }>({
     cameraId: 'arca-pico',
@@ -137,6 +146,9 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
   );
   const [selectedM645PreviewId, setSelectedM645PreviewId] = useState<string>(
     PICO_M645_LENSES[2]?.id ?? PICO_M645_LENSES[0]?.id ?? ''
+  );
+  const [selectedContaxPreviewId, setSelectedContaxPreviewId] = useState<string>(
+    CONTAX_645_LENSES[1]?.id ?? CONTAX_645_LENSES[0]?.id ?? ''
   );
 
   const activeOfficialChart = useMemo(
@@ -329,6 +341,17 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
               }`}
             >
               Pico · 哈苏报价 (12)
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveSubTab('contax-645')}
+              className={`min-h-[40px] md:min-h-0 px-3 py-2 text-xs font-medium rounded-[2px] transition-colors duration-150 whitespace-nowrap shrink-0 text-center ${
+                activeSubTab === 'contax-645'
+                  ? 'bg-white text-[#111315] border border-[#DEE2E6]'
+                  : 'text-[#525866] hover:text-[#111315] border border-transparent'
+              }`}
+            >
+              康泰时 645 蔡司 (9)
             </button>
             <button
               type="button"
@@ -580,6 +603,13 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
                     className="text-xs font-medium text-[#C8281E] hover:underline"
                   >
                     Pico 飞思 / 玛米亚 M645 及成像圈 (22) →
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveSubTab('contax-645')}
+                    className="text-xs font-medium text-[#926B1F] hover:underline"
+                  >
+                    康泰时 645 蔡司全系与成像圈/重量 (9) →
                   </button>
                 </div>
               )}
@@ -1604,6 +1634,446 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
                 <p className="font-semibold text-[#111315] mb-1">3. 与大画幅技术镜头的分工</p>
                 <p>
                   M645 镜头凭借 <span className="tabular-nums-mono text-[#111315]">63.3mm</span> 长法兰距完美解决 X2D 100C 广角/中长焦皮腔拥挤与导轨拉伸问题，但 Ø70–88mm 像场仍小于施耐德 XL/罗敦司得 HR（Ø90–137mm）；极限 ±15–20mm 广角立面移轴仍建议首选专业技术镜头。
+                </p>
+              </div>
+            </div>
+          </div>
+        ) : activeSubTab === 'contax-645' ? (
+          /* Sub-View: Contax 645 Carl Zeiss T* 9 Lenses (Parameters, Image Circle, Weight & Xianyu Price) */
+          <div className="pt-8 space-y-6">
+            {/* System Banner */}
+            <div className="border border-[#DEE2E6] bg-[#F8F9FA] p-5 space-y-4">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="font-bold text-[#926B1F]">{CONTAX_645_SYSTEM_REQ.mountName}</span>
+                    <span className="text-[#DEE2E6]">|</span>
+                    <span className="tabular-nums-mono text-[#111315] font-semibold">
+                      原生法兰距 {CONTAX_645_SYSTEM_REQ.flangeFocalDistanceMm.toFixed(1)} mm
+                    </span>
+                    <span className="text-[#DEE2E6]">|</span>
+                    <span className="tabular-nums-mono text-[#15803D] font-semibold">
+                      像场 Ø72–90 mm · 重量 485g–1680g
+                    </span>
+                  </div>
+                  <h3 className="text-lg sm:text-xl font-bold text-[#111315]">
+                    康泰时 645 蔡司 T* 全系 9 支镜头参数、成像圈与重量总表
+                  </h3>
+                  <p className="text-xs text-[#525866] leading-relaxed max-w-4xl">
+                    {CONTAX_645_SYSTEM_REQ.adapterNote}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-3 gap-3 text-xs shrink-0 border-t lg:border-t-0 lg:border-l border-[#DEE2E6] pt-3 lg:pt-0 lg:pl-5">
+                  <div>
+                    <div className="text-[11px] text-[#525866]">最轻定焦</div>
+                    <div className="font-bold tabular-nums-mono text-[#15803D] mt-0.5">485 g</div>
+                    <div className="text-[11px] text-[#525866]">Distagon 45/2.8</div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] text-[#525866]">像场覆盖</div>
+                    <div className="font-bold tabular-nums-mono text-[#1D4ED8] mt-0.5">Ø72–90mm</div>
+                    <div className="text-[11px] text-[#525866]">44×33 移轴 ±7–17mm</div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] text-[#525866]">原生法兰距</div>
+                    <div className="font-bold tabular-nums-mono text-[#926B1F] mt-0.5">64.0 mm</div>
+                    <div className="text-[11px] text-[#525866]">全系零干涉</div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3 border-t border-[#DEE2E6] text-xs text-[#525866] leading-relaxed">
+                <p>
+                  <strong className="text-[#111315]">光圈控制与快门机制：</strong>
+                  {CONTAX_645_SYSTEM_REQ.apertureControlNote}
+                </p>
+                <p>
+                  <strong className="text-[#111315]">成像圈与轻量化优势：</strong>
+                  {CONTAX_645_SYSTEM_REQ.imageCircleNote}
+                </p>
+              </div>
+            </div>
+
+            {/* Filter & Sort Toolbar */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex flex-wrap p-1 bg-[#F1F3F5] border border-[#DEE2E6] rounded-[3px]">
+                  {[
+                    { value: 'ALL' as const, label: `全部 (${CONTAX_645_LENSES.length})` },
+                    { value: 'wide' as const, label: '广角 Distagon (3)' },
+                    { value: 'standard-macro' as const, label: '标头/微距 Planar (2)' },
+                    { value: 'tele' as const, label: '长焦 Sonnar·APO (3)' },
+                    { value: 'zoom' as const, label: '变焦 (1)' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setContaxCategoryFilter(opt.value)}
+                      className={`px-3 py-1.5 text-xs font-medium rounded-[2px] transition-colors whitespace-nowrap ${
+                        contaxCategoryFilter === opt.value
+                          ? 'bg-white text-[#111315] border border-[#DEE2E6]'
+                          : 'text-[#525866] hover:text-[#111315] border border-transparent'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="inline-flex flex-wrap p-1 bg-[#F1F3F5] border border-[#DEE2E6] rounded-[3px]">
+                  {[
+                    { value: 'default' as const, label: '按焦段默认' },
+                    { value: 'ic-desc' as const, label: '成像圈 大→小' },
+                    { value: 'weight-asc' as const, label: '重量 轻→重' },
+                    { value: 'price-asc' as const, label: '闲鱼价 低→高' },
+                    { value: 'price-desc' as const, label: '闲鱼价 高→低' },
+                  ].map((s) => (
+                    <button
+                      key={s.value}
+                      type="button"
+                      onClick={() => setContaxSort(s.value)}
+                      className={`px-2.5 py-1.5 text-xs font-medium rounded-[2px] transition-colors whitespace-nowrap ${
+                        contaxSort === s.value
+                          ? 'bg-white text-[#111315] border border-[#DEE2E6]'
+                          : 'text-[#525866] hover:text-[#111315] border border-transparent'
+                      }`}
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => onLoadCameraToRig('arca-pico')}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-[#111315] text-white hover:bg-[#C8281E] rounded-[3px] transition-colors whitespace-nowrap shrink-0"
+              >
+                <span>在配置器中查看 Arca-Swiss Pico</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+
+            {/* Live Paired Arca-Swiss Pico × Contax 645 Carl Zeiss T* Preview */}
+            {(() => {
+              const cLens =
+                CONTAX_645_LENSES.find((item) => item.id === selectedContaxPreviewId) ??
+                CONTAX_645_LENSES[0];
+              return (
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-xs font-semibold text-[#111315] mr-1">
+                      点击切换 Pico × 康泰时 645 蔡司合体预览：
+                    </span>
+                    {CONTAX_645_LENSES.map((item) => (
+                      <button
+                        key={`prev-c645-${item.id}`}
+                        type="button"
+                        onClick={() => setSelectedContaxPreviewId(item.id)}
+                        className={`px-2 py-1 text-[11px] border rounded-[2px] transition-colors ${
+                          cLens.id === item.id
+                            ? 'bg-[#926B1F] text-white border-[#926B1F]'
+                            : 'bg-white text-[#525866] border-[#DEE2E6] hover:border-[#111315]'
+                        }`}
+                      >
+                        {item.focalLengthLabel} ({item.weightGrams}g)
+                      </button>
+                    ))}
+                  </div>
+                  <RigAssemblyVisualizer
+                    camera={picoCameraObj}
+                    backend={activeBackendObj}
+                    lens={LENSES[4]}
+                    customLens={{
+                      id: cLens.id,
+                      name: cLens.model,
+                      shortName: cLens.model,
+                      focalLengthMm: cLens.focalLengthMm,
+                      flangeFocalDistanceMm: cLens.flangeFocalDistanceMm,
+                      imageCircleMm: cLens.imageCircleMm,
+                      mountStyle: 'contax-645',
+                    }}
+                    totalWeightGrams={
+                      picoCameraObj.weightGrams + activeBackendObj.weightGrams + cLens.weightGrams
+                    }
+                    compact
+                  />
+                </div>
+              );
+            })()}
+
+            {(() => {
+              const filteredContax = CONTAX_645_LENSES.filter((item) => {
+                if (contaxCategoryFilter !== 'ALL' && item.category !== contaxCategoryFilter) {
+                  return false;
+                }
+                return true;
+              })
+                .slice()
+                .sort((a, b) => {
+                  if (contaxSort === 'ic-desc') return b.imageCircleMm - a.imageCircleMm;
+                  if (contaxSort === 'weight-asc') return a.weightGrams - b.weightGrams;
+                  if (contaxSort === 'price-asc') return a.xianyuPriceMinRmb - b.xianyuPriceMinRmb;
+                  if (contaxSort === 'price-desc') return b.xianyuPriceMaxRmb - a.xianyuPriceMaxRmb;
+                  return 0;
+                });
+
+              return (
+                <>
+                  {/* Mobile Native Cards for Contax 645 */}
+                  <div className="md:hidden space-y-3">
+                    {filteredContax.map((item) => {
+                      const barPct = Math.min(100, Math.round((item.imageCircleMm / 100) * 100));
+                      const barColor =
+                        item.coverageTier === 'generous-tele'
+                          ? 'bg-[#15803D]'
+                          : item.coverageTier === 'standard-645'
+                          ? 'bg-[#1D4ED8]'
+                          : 'bg-[#B45309]';
+
+                      return (
+                        <div
+                          key={`m-c645-${item.id}`}
+                          className="bg-white border border-[#DEE2E6] p-4 space-y-3"
+                        >
+                          <div>
+                            <div className="flex items-center justify-between gap-2 text-[11px]">
+                              <span className="font-bold text-[#926B1F]">{item.categoryLabel}</span>
+                              <span className="tabular-nums-mono font-bold text-[#111315]">
+                                {item.weightGrams.toLocaleString()} g · Ø{item.filterThreadMm}mm
+                              </span>
+                            </div>
+                            <h4 className="text-sm font-bold text-[#111315] mt-1">{item.model}</h4>
+                            <p className="text-[11px] text-[#525866] tabular-nums-mono mt-0.5">
+                              等效 {item.equiv35mmLabel} · {item.maxAperture}–{item.minAperture} · {item.elementsGroups} · 最近 {item.minFocusM}m
+                            </p>
+                          </div>
+
+                          {/* Image Circle Visual Ruler */}
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="font-bold tabular-nums-mono text-[#111315]">
+                                成像圈 {item.imageCircleLabel}
+                              </span>
+                              <span className="font-bold tabular-nums-mono text-[#1D4ED8]">
+                                移轴 {item.safeShift4433Label}
+                              </span>
+                            </div>
+                            <div className="relative h-2 bg-[#F1F3F5] border border-[#DEE2E6] overflow-hidden">
+                              <div className={`h-full ${barColor}`} style={{ width: `${barPct}%` }} />
+                              <div
+                                className="absolute top-0 bottom-0 w-px bg-[#111315]/70"
+                                style={{ left: '54.8%' }}
+                                title="44×33 对角线 54.8mm"
+                              />
+                              <div
+                                className="absolute top-0 bottom-0 w-px bg-[#C8281E]/75"
+                                style={{ left: '69.7%' }}
+                                title="Contax 645 胶片对角线 69.7mm"
+                              />
+                            </div>
+                            <div className="flex items-center justify-between text-[10px] tabular-nums-mono text-[#525866]">
+                              <span>44×33: 54.8</span>
+                              <span>C645 胶片: 69.7</span>
+                              <span>100mm</span>
+                            </div>
+                          </div>
+
+                          {/* Key Specs Grid: Weight, FFD, Shift Margin */}
+                          <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#DEE2E6] text-[11px] tabular-nums-mono">
+                            <div>
+                              <span className="text-[#525866] block">镜身重量</span>
+                              <strong className="text-[#111315]">{item.weightGrams} g</strong>
+                            </div>
+                            <div>
+                              <span className="text-[#525866] block">单向移轴余量</span>
+                              <strong className="text-[#15803D]">
+                                +{((item.imageCircleMm - 54.8) / 2).toFixed(1)} mm
+                              </strong>
+                            </div>
+                            <div>
+                              <span className="text-[#525866] block">法兰距 / 对焦</span>
+                              <strong className="text-[#111315]">
+                                {item.flangeFocalDistanceMm.toFixed(1)}mm
+                              </strong>
+                            </div>
+                          </div>
+
+                          {/* Xianyu Price Box */}
+                          <div className="px-3 py-2 bg-[#C8281E]/[0.05] border border-[#C8281E]/20 rounded-[2px] flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-medium text-[#525866] shrink-0">
+                              闲鱼二手参考价
+                            </span>
+                            <div className="text-right min-w-0">
+                              <div className="text-xs font-bold tabular-nums-mono text-[#C8281E]">
+                                {item.xianyuPriceLabel}
+                              </div>
+                              <div className="text-[10px] text-[#525866] truncate">
+                                {item.xianyuPriceNote}
+                              </div>
+                            </div>
+                          </div>
+
+                          <p className="text-xs text-[#525866] leading-relaxed">
+                            {item.architecturalNote}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Desktop Full Engineering Table for Contax 645 */}
+                  <div className="hidden md:block border border-[#DEE2E6] bg-white overflow-x-auto touch-scroll-x">
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="border-b border-[#DEE2E6] bg-[#F8F9FA] text-[11px] font-semibold text-[#525866]">
+                          <th className="py-3 px-4 whitespace-nowrap">
+                            Contax 645 Carl Zeiss T* 型号与光学结构
+                          </th>
+                          <th className="py-3 px-3 whitespace-nowrap">焦段 / 光圈 / 近摄</th>
+                          <th className="py-3 px-3 whitespace-nowrap">成像圈标尺（Ø mm）</th>
+                          <th className="py-3 px-3 whitespace-nowrap">44×33 安全移轴</th>
+                          <th className="py-3 px-3 text-right whitespace-nowrap">重量 (g)</th>
+                          <th className="py-3 px-3 whitespace-nowrap text-[#C8281E]">
+                            闲鱼二手参考价 (RMB)
+                          </th>
+                          <th className="py-3 px-3 whitespace-nowrap">技术机适配状态</th>
+                          <th className="py-3 px-4">建筑实战评价</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#DEE2E6] text-xs">
+                        {filteredContax.map((item) => {
+                          const barPct = Math.min(100, Math.round((item.imageCircleMm / 100) * 100));
+                          const barColor =
+                            item.coverageTier === 'generous-tele'
+                              ? 'bg-[#15803D]'
+                              : item.coverageTier === 'standard-645'
+                              ? 'bg-[#1D4ED8]'
+                              : 'bg-[#B45309]';
+
+                          return (
+                            <tr
+                              key={item.id}
+                              onClick={() => setSelectedContaxPreviewId(item.id)}
+                              className={`cursor-pointer transition-colors align-top ${
+                                selectedContaxPreviewId === item.id
+                                  ? 'bg-[#926B1F]/[0.05]'
+                                  : 'hover:bg-[#F8F9FA]'
+                              }`}
+                            >
+                              <td className="py-3.5 px-4 whitespace-nowrap">
+                                <div className="font-semibold text-sm text-[#111315]">
+                                  {item.model}
+                                </div>
+                                <div className="tabular-nums-mono text-[11px] text-[#525866] mt-0.5">
+                                  {item.elementsGroups} · 滤镜 Ø{item.filterThreadMm}mm · {item.focusMode}
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-3 whitespace-nowrap tabular-nums-mono text-[#111315]">
+                                <div className="font-semibold">
+                                  {item.focalLengthLabel}（等效 {item.equiv35mmLabel}）
+                                </div>
+                                <div className="text-[11px] text-[#525866] mt-0.5">
+                                  {item.maxAperture}–{item.minAperture} · 最近 {item.minFocusM}m · FFD {item.flangeFocalDistanceMm.toFixed(1)}mm
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-3 whitespace-nowrap min-w-[190px]">
+                                <div className="font-bold tabular-nums-mono text-[#111315]">
+                                  {item.imageCircleLabel}
+                                </div>
+                                <div className="mt-1.5 relative h-2 bg-[#F1F3F5] border border-[#DEE2E6] overflow-hidden">
+                                  <div
+                                    className={`h-full ${barColor}`}
+                                    style={{ width: `${barPct}%` }}
+                                  />
+                                  <div
+                                    className="absolute top-0 bottom-0 w-px bg-[#111315]/70"
+                                    style={{ left: '54.8%' }}
+                                    title="44×33mm 传感器对角线 54.8mm"
+                                  />
+                                  <div
+                                    className="absolute top-0 bottom-0 w-px bg-[#C8281E]/75"
+                                    style={{ left: '69.7%' }}
+                                    title="Contax 645 胶片对角线 69.7mm"
+                                  />
+                                </div>
+                                <div className="flex items-center justify-between text-[10px] tabular-nums-mono text-[#525866] mt-0.5">
+                                  <span>44×33: 54.8</span>
+                                  <span>C645: 69.7</span>
+                                  <span>100mm</span>
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-3 whitespace-nowrap">
+                                <div
+                                  className={`font-bold tabular-nums-mono ${
+                                    item.coverageTier === 'generous-tele'
+                                      ? 'text-[#15803D]'
+                                      : item.coverageTier === 'standard-645'
+                                      ? 'text-[#1D4ED8]'
+                                      : 'text-[#B45309]'
+                                  }`}
+                                >
+                                  {item.safeShift4433Label}
+                                </div>
+                                <div className="text-[11px] text-[#525866] mt-0.5">
+                                  单向余量 +{((item.imageCircleMm - 54.8) / 2).toFixed(1)} mm
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-3 text-right tabular-nums-mono whitespace-nowrap">
+                                <div className="font-bold text-sm text-[#111315]">
+                                  {item.weightGrams.toLocaleString()}{' '}
+                                  <span className="text-xs font-normal text-[#525866]">g</span>
+                                </div>
+                                <div className="text-[10px] text-[#525866] mt-0.5">
+                                  {(item.weightGrams / 1000).toFixed(2)} kg
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-3 min-w-[180px]">
+                                <div className="font-bold tabular-nums-mono text-[#C8281E] whitespace-nowrap">
+                                  {item.xianyuPriceLabel}
+                                </div>
+                                <div className="text-[11px] text-[#525866] mt-0.5 leading-snug">
+                                  {item.xianyuPriceNote}
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-3 whitespace-nowrap">
+                                <div className="text-[#15803D] font-medium">{item.cfv100cStatus}</div>
+                                <div className="text-[#1D4ED8] font-medium mt-0.5">
+                                  {item.x2d100cStatus}
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-4 text-[#525866] leading-relaxed max-w-[330px]">
+                                {item.architecturalNote}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              );
+            })()}
+
+            {/* Contax 645 Engineering Footer */}
+            <div className="border border-[#DEE2E6] bg-[#F8F9FA] p-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-[#525866] leading-relaxed">
+              <div>
+                <p className="font-semibold text-[#111315] mb-1">1. 64.0mm 长法兰距与 Ø69.7mm 像场底线</p>
+                <p>
+                  康泰时 645 原生覆盖 56×41.5mm 胶片（对角线 <span className="tabular-nums-mono text-[#111315]">69.7mm</span>），像场普遍达 <span className="tabular-nums-mono text-[#111315]">Ø72–90mm</span>；64.0mm 法兰距在 Pico / Actus 搭配 X2D 100C 时从 35mm 到 350mm 均无皮腔压缩受限。
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold text-[#111315] mb-1">2. 电磁光圈供电与快门注意</p>
+                <p>
+                  康泰时 645 镜身光圈环仅为电子编码环（非机械光圈连杆），脱离供电无法收缩光圈；转接技术相机须选用带电子触点的 C645 控制接板或转接模块，并开启 CFV 100C / X2D 100C 电子快门拍摄。
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold text-[#111315] mb-1">3. 轻量化与性价比横向优势</p>
+                <p>
+                  对比飞思蓝圈 LS（45mm 重 1220g、35mm 重 1370g），蔡司 45/2.8（<span className="tabular-nums-mono text-[#111315]">485g</span>）、55/3.5（<span className="tabular-nums-mono text-[#111315]">660g</span>）与 120/4 APO（<span className="tabular-nums-mono text-[#111315]">760g</span>）大幅降低外拍与前组负重，且闲鱼二手性价比极高。
                 </p>
               </div>
             </div>
