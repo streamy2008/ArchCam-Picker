@@ -32,11 +32,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <p className="text-xs font-medium tracking-wide text-[#525866]">
                 建筑摄影技术相机选型与光学验证工作台 · Hasselblad 100MP 生态
               </p>
-              <h1 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight leading-[1.14] text-[#111315]">
+              <h1 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight leading-[1.16] text-[#111315] [text-wrap:balance]">
                 ALPA、Cambo、Arca-Swiss 与 Linhof 建筑技术相机精密对比
               </h1>
               <p className="text-[15px] leading-relaxed text-[#525866] max-w-[60ch]">
-                围绕 <strong className="font-semibold text-[#111315]">43.8×32.9mm 1亿像素传感器</strong>，一站式校验四大品牌 12 款平板式与皮腔式机身（含 ALPA 12 PLUS、Arca-Swiss Pico 与 Linhof 全梯队）、8 支佳能 TS-E 与施耐德 Super-Angulon / Apo-Digitar 镜头，以及平接板/凹板/短镜筒的真实法兰距余量与移轴像场覆盖。
+                围绕 <strong className="font-semibold text-[#111315]">43.8×32.9mm 一亿像素传感器</strong>，一站式核验四大品牌 12 款平板与皮腔机身（含 Arca-Swiss Pico 法国官方全系 SKU 与 13 款 B-Mount 接板）、大画幅数字头与康泰时 645 / 飞思 M645 / 哈苏 H 镜头群的真实法兰距余量、移轴像场与沙姆景深。
               </p>
             </div>
 
@@ -121,38 +121,37 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div className="relative flex-1 min-h-[300px] lg:min-h-full border border-[#DEE2E6] bg-white overflow-hidden flex flex-col">
               {/* Top millimeter engineering scale bar */}
               <div className="h-7 px-3 border-b border-[#DEE2E6] bg-[#F1F3F5] flex items-center justify-between text-[11px] tabular-nums-mono text-[#525866]">
-                <span>OPTICAL BENCH · 43.8 × 32.9 MM</span>
-                <span>SCALE 1:1 · SWISS DRAFTING SPEC</span>
+                <span>ARCA-SWISS PICO · HASSELBLAD CFV</span>
+                <span>OFFICIAL STUDIO VIEW · 950 G</span>
               </div>
 
-              <div className="relative flex-1 bg-[#EAECEF]">
+              <div className="relative flex-1 bg-white min-h-[300px] lg:min-h-[360px]">
                 {!imgFailed ? (
                   <img
                     src={GENERATED_IMAGES.heroCamera}
-                    alt="精密瑞士单轨皮腔技术相机配哈苏银黑中画幅数字后背静物摄影"
-                    referrerPolicy="no-referrer"
+                    alt="Arca-Swiss Pico 官方实拍图：搭载哈苏 CFV 数字后背、圆形皮腔、Micro-Orbix 俯仰机构与罗敦司得 70mm 镜头"
                     onError={() => setImgFailed(true)}
-                    className="w-full h-full object-cover object-center lg:absolute lg:inset-0"
+                    className="w-full h-full object-contain object-center p-2 sm:p-4 lg:absolute lg:inset-0"
                   />
                 ) : (
                   <div className="w-full h-full min-h-[260px] drafting-grid flex flex-col items-center justify-center p-6 text-center">
                     <Aperture className="w-10 h-10 text-[#525866] mb-3" />
-                    <p className="text-sm font-medium text-[#111315]">建筑技术相机光路基准系统</p>
+                    <p className="text-sm font-medium text-[#111315]">Arca-Swiss Pico 建筑技术相机光路基准</p>
                     <p className="text-xs text-[#525866] mt-1">ALPA · Cambo · Arca-Swiss · Linhof</p>
                   </div>
                 )}
               </div>
 
-              {/* Clean Swiss museum-grade editorial caption footer below still-life photo */}
+              {/* Clean Swiss museum-grade editorial caption footer below official product photo */}
               <div className="px-4 py-3 border-t border-[#DEE2E6] bg-white flex items-center justify-between gap-4">
                 <div className="text-xs leading-snug">
-                  <p className="font-semibold text-[#111315]">平板刚性移轴 × 单轨皮腔自由度</p>
+                  <p className="font-semibold text-[#111315]">Arca-Swiss Pico × 哈苏数字后背（官方实拍）</p>
                   <p className="text-[#525866] mt-0.5">
-                    覆盖 Canon TS-E 17/24mm、Super-Angulon 38 XL 与 Apo-Digitar 35–180mm
+                    圆形皮腔单轨系统 · Micro-Orbix® 轴心俯仰 · 罗敦司得 HR 70mm
                   </p>
                 </div>
                 <span className="tabular-nums-mono text-[11px] font-medium text-[#111315] whitespace-nowrap shrink-0">
-                  FFD 39.4 — 173.2 mm
+                  PICO · ±20 MM / ±10°
                 </span>
               </div>
             </div>
@@ -173,21 +172,21 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <p className="text-2xl font-semibold tabular-nums-mono text-[#111315]">
               12<span className="text-xs font-normal text-[#525866] ml-1.5">款 · 4 大品牌</span>
             </p>
-            <p className="text-xs text-[#525866] mt-1.5">ALPA 3（含 PLUS）· Cambo 2 · Arca 3 · Linhof 4</p>
+            <p className="text-xs text-[#525866] mt-1.5">ALPA 3 · Cambo 2 · Arca 3（含 Pico 全 SKU）· Linhof 4</p>
           </div>
           <div className="p-5">
-            <p className="text-xs text-[#525866] mb-1">指定建筑镜头焦段</p>
+            <p className="text-xs text-[#525866] mb-1">官方镜头与中画幅目录</p>
             <p className="text-2xl font-semibold tabular-nums-mono text-[#111315]">
-              17–180<span className="text-xs font-normal text-[#525866] ml-1.5">mm · 8 支</span>
+              17–350<span className="text-xs font-normal text-[#525866] ml-1.5">mm · 全焦段</span>
             </p>
-            <p className="text-xs text-[#525866] mt-1.5">等效 13.4–142.2mm · 像场 Ø67.2–137mm</p>
+            <p className="text-xs text-[#525866] mt-1.5">ARCA 24/30/50 · 施耐德/罗敦 · C645/M645/HC</p>
           </div>
           <div className="p-5">
-            <p className="text-xs text-[#525866] mb-1">镜头接板与镜筒体系</p>
+            <p className="text-xs text-[#525866] mb-1">镜头接板与双向互通</p>
             <p className="text-2xl font-semibold tabular-nums-mono text-[#111315]">
-              7<span className="text-xs font-normal text-[#525866] ml-1.5">大标准 · 含凹板</span>
+              7<span className="text-xs font-normal text-[#525866] ml-1.5">大体系 · 13 款 B-Mount</span>
             </p>
-            <p className="text-xs text-[#525866] mt-1.5">Linhof 96×99 · Arca B/R/110 · ACB/WRS · ALPA</p>
+            <p className="text-xs text-[#525866] mt-1.5">Linhof · Arca B/R/110 (010907/091015) · ACB/ALPA</p>
           </div>
         </div>
       </div>

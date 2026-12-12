@@ -575,6 +575,36 @@ export const RigConfiguratorSection: React.FC<RigConfiguratorSectionProps> = ({
               )}
             </div>
 
+            {/* Arca-Swiss Pico Official Hardware SKU & Calibration Quick-Reference (arca-swiss-magasin.com) */}
+            {camera.id === 'arca-pico' && (
+              <div className="border border-[#DEE2E6] bg-white p-4 space-y-2.5 text-xs">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#DEE2E6] pb-2">
+                  <span className="font-bold text-[#111315]">
+                    Arca-Swiss Pico 原厂配套 SKU 与精密操作核验（{backend.shortName}）
+                  </span>
+                  <span className="tabular-nums-mono text-[11px] text-[#15803D] font-semibold">
+                    {backend.id === 'x2d100c'
+                      ? '套装 010015 · 独立接环 010115 · 无反皮腔 010710'
+                      : '套装 010029 · 独立接环 010229 · 后背皮腔 010720'}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[11px] text-[#525866] leading-relaxed">
+                  <div>
+                    <strong className="text-[#111315] block mb-0.5">标配双轨与双云台板</strong>
+                    出厂已含 <span className="tabular-nums-mono text-[#111315]">10cm + 15cm</span> 单轨、3 支管状水平仪，以及 Classic 与 monoball®Fix 双快装板。
+                  </div>
+                  <div>
+                    <strong className="text-[#111315] block mb-0.5">齿轮档位与前组 HDMI</strong>
+                    后组移轴 ±20mm（每 <span className="tabular-nums-mono text-[#111315]">3mm</span> 定位），Micro-Orbix® ±10°（每 <span className="tabular-nums-mono text-[#111315]">1°</span> 定位）；前组 HDMI 口接 <span className="tabular-nums-mono text-[#111315]">010500</span> 控电子光圈。
+                  </div>
+                  <div>
+                    <strong className="text-[#111315] block mb-0.5">浮动镜组与 R 口互通</strong>
+                    ARCA 24/30/50mm 须先在导轨合焦无穷远并锁定止点卡位，再用镜身对焦；已有 R-Mount 镜头可配 <span className="tabular-nums-mono text-[#111315]">010907</span> 直转 Pico。
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Proportional SVG Flange Focal Distance Cross-Section Blueprint */}
             <div
               className={`bg-white border transition-colors duration-150 ${

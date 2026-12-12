@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   FileImage,
   Search,
+  ExternalLink,
 } from 'lucide-react';
 import {
   BACKENDS,
@@ -21,6 +22,7 @@ import {
   CONTAX_645_SYSTEM_REQ,
   LENSES,
   OFFICIAL_CAMERA_LENS_MATRIX,
+  PICO_CASE_STUDY_LINKS,
   PICO_HASSELBLAD_H_LENSES,
   PICO_HASSELBLAD_H_SYSTEM_REQ,
   PICO_M645_LENSES,
@@ -33,6 +35,7 @@ import {
   OfficialChartLensRow,
 } from '../data/officialLensCharts';
 import { CustomPreviewLens, RigAssemblyVisualizer } from './RigAssemblyVisualizer';
+import { PicoSystemBlueprintPanel } from './PicoSystemBlueprintPanel';
 
 export type MatrixSubTab =
   | 'official-charts'
@@ -197,22 +200,34 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
     const isCanon = lower.includes('canon') || lower.includes('ts-e');
     const isPhase = lower.includes('phase') || lower.includes('mamiya') || lower.includes('蓝圈');
     const isHc = lower.includes('hasselblad') || lower.includes('hc');
+    const isContax = lower.includes('contax') || lower.includes('zeiss');
+    const isArca30 = lower.includes('arca 30mm') || lower.includes('010530');
     return {
       id: `chart-${row.lensName}`,
       name: row.lensName,
       shortName: row.lensName,
       focalLengthMm: focal,
-      flangeFocalDistanceMm: isCanon ? 44 : isPhase ? 63.3 : isHc ? 61.6 : Math.max(40, Math.round(focal * 0.95)),
-      imageCircleMm: isCanon ? 67.2 : focal <= 40 ? 90 : 100,
+      flangeFocalDistanceMm: isCanon
+        ? 44
+        : isContax
+        ? 64.0
+        : isPhase
+        ? 63.3
+        : isHc
+        ? 61.6
+        : Math.max(40, Math.round(focal * 0.95)),
+      imageCircleMm: isArca30 ? 90 : isCanon ? 67.2 : isContax ? 76 : focal <= 40 ? 90 : 100,
       mountStyle: isCanon
         ? 'canon-tse'
+        : isContax
+        ? 'contax-645'
         : isPhase
         ? 'phaseone-m645'
         : isHc
         ? 'hasselblad-hc'
         : 'copal0',
       isBulbous: isCanon && focal <= 17,
-      isFlaredWide: !isCanon && focal <= 38,
+      isFlaredWide: !isCanon && !isContax && focal <= 38,
     };
   };
 
@@ -254,6 +269,66 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
       <span className="inline-block px-2 py-0.5 text-[11px] font-bold tabular-nums-mono bg-[#C8281E]/10 text-[#B91C1C] rounded-[2px]">
         X
       </span>
+    );
+  };
+
+  const renderPicoCaseLinksBlock = (
+    tabKey: 'arca-pico' | 'contax-645' | 'pico-m645' | 'pico-hc-hcd'
+  ) => {
+    const items = PICO_CASE_STUDY_LINKS.filter((link) => link.relevantTabs.includes(tabKey));
+    return (
+      <div className="border border-[#DEE2E6] bg-[#F8F9FA] p-4 sm:p-5 space-y-3.5">
+        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5 border-b border-[#DEE2E6] pb-2.5">
+          <div>
+            <h4 className="text-sm font-bold text-[#111315]">
+              Arca-Swiss Pico 镜头实战案例、官方接板与社区参考链接
+            </h4>
+            <p className="text-[11px] text-[#525866] mt-0.5">
+              已核验直链 · 含官方 Contax 645（SKU 010914）/ M645（010915）/ 哈苏 H（010909）接板与建筑摄影师实测资源
+            </p>
+          </div>
+          <span className="text-[11px] tabular-nums-mono text-[#525866] shrink-0">
+            共 {items.length} 条外链（新窗口打开）
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          {items.map((item) => {
+            const categoryTone =
+              item.category === 'official'
+                ? 'text-[#15803D]'
+                : item.category === 'video'
+                ? 'text-[#C8281E]'
+                : item.category === 'field-review'
+                ? 'text-[#1D4ED8]'
+                : 'text-[#926B1F]';
+            return (
+              <a
+                key={`${tabKey}-${item.id}`}
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group block bg-white border border-[#DEE2E6] hover:border-[#111315] p-3 transition-colors space-y-1.5"
+              >
+                <div className="flex items-center justify-between gap-2 text-[10px]">
+                  <span className={`font-bold ${categoryTone}`}>{item.categoryLabel}</span>
+                  <span className="inline-flex items-center gap-1 text-[#525866] tabular-nums-mono truncate">
+                    <span className="truncate">{item.source}</span>
+                    <ExternalLink
+                      className="w-3 h-3 shrink-0 group-hover:text-[#111315]"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </div>
+                <div className="text-xs font-semibold text-[#111315] group-hover:text-[#C8281E] leading-snug transition-colors">
+                  {item.title}
+                </div>
+                <p className="text-[11px] text-[#525866] leading-relaxed">{item.summary}</p>
+              </a>
+            );
+          })}
+        </div>
+      </div>
     );
   };
 
@@ -513,6 +588,14 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
                 </div>
               )}
             </div>
+
+            {/* Official Arca-Swiss France Modular System Blueprint & SKU Catalog */}
+            {activeOfficialChart.cameraId === 'arca-pico' && (
+              <PicoSystemBlueprintPanel
+                selectedBackendId={selectedBackendId}
+                onJumpToSubTab={(tab) => setActiveSubTab(tab)}
+              />
+            )}
 
             {/* Live Paired Camera + Lens Preview for Selected Official Chart Camera */}
             <div className="space-y-2">
@@ -823,6 +906,8 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
                 </>
               );
             })()}
+
+            {activeOfficialChart.cameraId === 'arca-pico' && renderPicoCaseLinksBlock('arca-pico')}
           </div>
         ) : activeSubTab === 'pico-hc-hcd' ? (
           /* Sub-View: Arca-Swiss Pico Official Hasselblad HC / HCD Compatibility List */
@@ -1183,6 +1268,8 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
                 </p>
               </div>
             </div>
+
+            {renderPicoCaseLinksBlock('pico-hc-hcd')}
           </div>
         ) : activeSubTab === 'pico-m645' ? (
           /* Sub-View: Arca-Swiss Pico Phase One (Blue/Silver Ring) & Mamiya 645 Compatibility + Image Circle List */
@@ -1637,6 +1724,8 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
                 </p>
               </div>
             </div>
+
+            {renderPicoCaseLinksBlock('pico-m645')}
           </div>
         ) : activeSubTab === 'contax-645' ? (
           /* Sub-View: Contax 645 Carl Zeiss T* 9 Lenses (Parameters, Image Circle, Weight & Xianyu Price) */
@@ -1648,12 +1737,12 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
                   <div className="flex flex-wrap items-center gap-2 text-xs">
                     <span className="font-bold text-[#926B1F]">{CONTAX_645_SYSTEM_REQ.mountName}</span>
                     <span className="text-[#DEE2E6]">|</span>
-                    <span className="tabular-nums-mono text-[#111315] font-semibold">
-                      原生法兰距 {CONTAX_645_SYSTEM_REQ.flangeFocalDistanceMm.toFixed(1)} mm
+                    <span className="tabular-nums-mono text-[#15803D] font-semibold">
+                      Pico 官方接板 SKU {CONTAX_645_SYSTEM_REQ.lensPlateSku} + 控制盒 {CONTAX_645_SYSTEM_REQ.eModuleSku}
                     </span>
                     <span className="text-[#DEE2E6]">|</span>
-                    <span className="tabular-nums-mono text-[#15803D] font-semibold">
-                      像场 Ø72–90 mm · 重量 485g–1680g
+                    <span className="tabular-nums-mono text-[#111315] font-semibold">
+                      法兰距 {CONTAX_645_SYSTEM_REQ.flangeFocalDistanceMm.toFixed(1)} mm · 像场 Ø72–90 mm
                     </span>
                   </div>
                   <h3 className="text-lg sm:text-xl font-bold text-[#111315]">
@@ -1666,19 +1755,21 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
 
                 <div className="grid grid-cols-3 gap-3 text-xs shrink-0 border-t lg:border-t-0 lg:border-l border-[#DEE2E6] pt-3 lg:pt-0 lg:pl-5">
                   <div>
-                    <div className="text-[11px] text-[#525866]">最轻定焦</div>
-                    <div className="font-bold tabular-nums-mono text-[#15803D] mt-0.5">485 g</div>
-                    <div className="text-[11px] text-[#525866]">Distagon 45/2.8</div>
+                    <div className="text-[11px] text-[#525866]">Pico 原厂接板</div>
+                    <div className="font-bold tabular-nums-mono text-[#15803D] mt-0.5">
+                      {CONTAX_645_SYSTEM_REQ.lensPlateSku} + {CONTAX_645_SYSTEM_REQ.eModuleSku}
+                    </div>
+                    <div className="text-[11px] text-[#525866]">直控电磁光圈</div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-[#525866]">像场覆盖</div>
+                    <div className="text-[11px] text-[#525866]">像场 / 移轴</div>
                     <div className="font-bold tabular-nums-mono text-[#1D4ED8] mt-0.5">Ø72–90mm</div>
-                    <div className="text-[11px] text-[#525866]">44×33 移轴 ±7–17mm</div>
+                    <div className="text-[11px] text-[#525866]">44×33 ±7–17mm</div>
                   </div>
                   <div>
-                    <div className="text-[11px] text-[#525866]">原生法兰距</div>
-                    <div className="font-bold tabular-nums-mono text-[#926B1F] mt-0.5">64.0 mm</div>
-                    <div className="text-[11px] text-[#525866]">全系零干涉</div>
+                    <div className="text-[11px] text-[#525866]">重量区间</div>
+                    <div className="font-bold tabular-nums-mono text-[#926B1F] mt-0.5">485–1680 g</div>
+                    <div className="text-[11px] text-[#525866]">64.0mm 零干涉</div>
                   </div>
                 </div>
               </div>
@@ -2077,6 +2168,8 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
                 </p>
               </div>
             </div>
+
+            {renderPicoCaseLinksBlock('contax-645')}
           </div>
         ) : activeSubTab === 'official-lenses' ? (
           /* Sub-View: Official Verified 12 Cameras × 7 Lenses Compatibility Matrix */

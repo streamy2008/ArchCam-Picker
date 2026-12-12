@@ -1,4 +1,3 @@
-import heroCameraImg from '../assets/images/swiss_tech_camera_still_life_1795935197530.jpg';
 import archFacadeImg from '../assets/images/arch_facade_modern_tower_1795854209695.jpg';
 
 export type BrandId = 'ALPA' | 'Cambo' | 'Arca-Swiss' | 'Linhof';
@@ -396,30 +395,30 @@ export const CAMERAS: CameraModel[] = [
     architecture: 'monorail-bellows',
     architectureLabel: '超紧凑 L 型皮腔 · 前后运动解耦',
     weightGrams: 950,
-    dimensionsLabel: '114 × 192 × 100/150 mm（套装标配 10cm & 15cm 双单轨）',
+    dimensionsLabel: '114 × 192 × 100/150 mm（净重 950g 不含皮腔/接环 · 标配 10cm & 15cm 双单轨）',
     maxRiseMm: 20,
     maxFallMm: 20,
     maxShiftMm: 20,
-    movementBreakdown: '后组专注构图移轴 ±20mm（Rise/Fall & Shift，无视差拼接）+ 前组专注焦平面 Micro-Orbix®',
+    movementBreakdown: '后组自锁微米齿轮移轴 ±20mm（每 3mm 带清晰手感定位刻度，无视差拼接）+ 前组 Micro-Orbix® 焦平面控制',
     hasDecoupledRearShift: true,
     hasNativeTilt: true,
-    tiltRangeLabel: '前组 Micro-Orbix® 中轴齿轮 Tilt ±10°（1° 档位刻度）',
-    swingRangeLabel: '前组自锁齿轮 Swing ±10°（1° 档位刻度）',
-    rotationMechanism: '磁吸快拆皮腔 + 模块化后组（V 口 / X 口旋转切换）',
+    tiltRangeLabel: '前组 Micro-Orbix® 中轴齿轮 Tilt ±10°（每 1° 带定位刻度）',
+    swingRangeLabel: '前组自锁齿轮 Swing ±10°（每 1° 带定位刻度）',
+    rotationMechanism: '快拆旋转后组接环（支持横/竖构图快速旋转）+ 前后磁吸皮革皮腔（010710 无反 / 010720 后背）',
     rotationSpeedScore: 86,
-    focusMethod: '自锁微米齿轮导轨（套装含 10cm & 15cm 双单轨 + 可编程法兰距止点）',
+    focusMethod: '自锁微米调焦轮 + 可编程止点校准卡位（cliquet，适配浮动后镜组镜头）+ 10cm/15cm 双单轨',
     minMechanicalDrawMm: 19.5,
     maxMechanicalDrawMm: 185,
     supportedBackends: ['cfv100c', 'x2d100c'],
     nativeBoardStandard: 'arca-b-mount',
-    acceptedExternalStandards: [],
-    architecturalRole: '950g 轻量级瑞士精密单轨新标杆，原厂套装标配 10cm & 15cm 双单轨，完美兼顾 CFV 100C 与 X2D 100C。',
+    acceptedExternalStandards: ['arca-r-mount'],
+    architecturalRole: '950g 法国贝桑松精密制造单轨标杆：标配 10cm & 15cm 双单轨、Classic & monoball®Fix 双快装板、3 支管状水平仪与前组 HDMI 光圈控制接口。',
     highlights: [
-      '前后组逻辑解耦：后组 ±20mm 移轴保持镜头节点不动，建筑全景接片零视差',
-      '前组内置 Micro-Orbix® 中轴俯仰（±10°）与摇摆（±10°），调焦面不漂移',
-      '原厂套装标配 10cm & 15cm 双单轨、B-Mount 快拆与磁吸皮腔，兼容 Classic & monoballFix 云台',
+      '前后组逻辑解耦：后组 ±20mm 移轴（每 3mm 档位）保持镜头光心不动，建筑接片零视差',
+      '前组 Micro-Orbix® 俯仰 ±10° 与摇摆 ±10°（每 1° 档位）可同步复合，并带可编程止点校准卡位',
+      '前组内置 HDMI 光圈信号口与磁吸控制盒挂点（010500），支持 13 款 B-Mount 接板及 R-Mount 转接（010907）',
     ],
-    x2dAdapterNote: '官方提供 Hasselblad X 专用后组转接板（SKU 010115）与无反皮腔；47mm XL 配 10mm 凹板（010905）全功能兼容，180mm T 切换套装自带 15cm 单轨并建议配礼帽前伸板。',
+    x2dAdapterNote: '官方整机套装 SKU 010015（独立后组接环 010115 + 无反皮腔 010710）；CFV 100C 对应整机套装 010029（独立接环 010229 + 后背皮腔 010720）；47mm XL 配 10mm 凹板（010905）全功能兼容。',
   },
   {
     id: 'arca-f-universalis',
@@ -1335,29 +1334,30 @@ export const BOARD_ECOSYSTEMS: BoardEcosystemInfo[] = [
     quickSwapSpeed: '快（约 5 秒）',
     nativeCameras: ['Arca-Swiss F-Universalis'],
     crossCompatibleTargets: [
-      { targetCamera: 'Arca F-Universalis / F-Line', viaAdapter: '原生直装', status: 'native' },
+      { targetCamera: 'Arca F-Universalis / F-Line / M-Line', viaAdapter: '原生直装', status: 'native' },
       { targetCamera: '兼容 Linhof 96×99 镜头板', viaAdapter: '110→96×99 缩径框', status: 'adapter' },
-      { targetCamera: 'Arca Pico / Rm3di', viaAdapter: '尺寸不同（需 B/R 口）', status: 'unsupported' },
+      { targetCamera: '兼容 Pico B-Mount 镜头', viaAdapter: '官方 SKU 091015 110×110→B 平板', status: 'adapter' },
     ],
-    reuseRating: 78,
-    engineeringSummary: '110mm 宽板面让 15mm 凹板内部依然保留充足的手指操作空间，同时可通过缩径转接框无缝承接 Linhof 96×99 镜头群。',
+    reuseRating: 84,
+    engineeringSummary: '110mm 宽板面让 15mm 凹板内部保留充足手指操作空间，既可缩径承接 Linhof 96×99 镜头群，亦可通过原厂 SKU 091015 平板直接复用 Arca Pico B-Mount 镜头。',
   },
   {
     id: 'arca-b-mount',
     name: 'Arca-Swiss B-Mount',
-    brandOrigin: 'Arca-Swiss（Pico 专属快拆）',
-    dimensions: '紧凑圆形 1/4 圈刺刀卡口',
-    mountStyle: '按钮解锁 90° 旋入快拆（带电子接口拓展）',
+    brandOrigin: 'Arca-Swiss（Pico 专属 1/4 圈刺刀快拆）',
+    dimensions: '紧凑圆形机械限位 1/4 圈刺刀卡口',
+    mountStyle: '按钮解锁 90° 旋入快拆（前组内置 HDMI 光圈信号口 + 磁吸 010500 控制盒）',
     recessedOptions:
-      '010900 平板 / 010905 10mm 凹板 / +45mm 礼帽前伸板 / 010909 哈苏 H 板 / 010915 飞思玛米亚 M645 板 (+010500) / TS-E 24 改口',
-    quickSwapSpeed: '极快（约 2 秒，类无反换镜）',
+      '010900 #0平板 / 010905 10mm凹板 / 010906 M39 / 010907 R口 / 010908 哈苏V / 010909 哈苏H / 010910 Rod.105 / 010912 P645 / 010913 Rod.138 / 010914 C645 / 010915 M645 / 010916 RZ-RB',
+    quickSwapSpeed: '极快（约 2 秒，类无反刺刀换镜）',
     nativeCameras: ['Arca-Swiss Pico'],
     crossCompatibleTargets: [
-      { targetCamera: 'Arca-Swiss Pico', viaAdapter: '原生 1/4 圈快拆', status: 'native' },
-      { targetCamera: '其他品牌机身', viaAdapter: '专口设计，跨系统需拆换镜板', status: 'unsupported' },
+      { targetCamera: 'Arca-Swiss Pico', viaAdapter: '原生 1/4 圈刺刀快拆', status: 'native' },
+      { targetCamera: 'Arca F-Line / F-Universalis / M-Line', viaAdapter: '官方 SKU 091015（110×110 转 B-Mount 平板）', status: 'adapter' },
+      { targetCamera: '接入 Arca R-Mount 镜头', viaAdapter: '官方 SKU 010907（B-Mount 转 R-Mount 接板）', status: 'adapter' },
     ],
-    reuseRating: 48,
-    engineeringSummary: '专为 950g 紧凑 L 型单轨 Pico 打造的现代快拆卡口，换镜效率与便携尺寸登峰造极，但属于 Pico 独立生态。',
+    reuseRating: 68,
+    engineeringSummary: 'Arca-Swiss 新一代模块化快拆卡口：官方多达 13 款转接板通吃 Copal #0、R-Mount、Contax/Mamiya/Pentax 645、哈苏 H/V 与 RZ/RB，且可借 091015 反向复用于 F-Line / M-Line。',
   },
   {
     id: 'arca-r-mount',
@@ -1370,10 +1370,11 @@ export const BOARD_ECOSYSTEMS: BoardEcosystemInfo[] = [
     nativeCameras: ['Arca-Swiss Rm3di'],
     crossCompatibleTargets: [
       { targetCamera: 'Arca-Swiss Rm3di / Factum', viaAdapter: '原生直装', status: 'native' },
-      { targetCamera: '其他品牌机身', viaAdapter: '专口锁定，无法直接复用', status: 'unsupported' },
+      { targetCamera: 'Arca-Swiss Pico', viaAdapter: '官方 SKU 010907（Pico B-Mount 转 R-Mount 板）', status: 'adapter' },
+      { targetCamera: 'Arca F-Universalis', viaAdapter: '官方 R-Bayonet 110mm 转接板', status: 'adapter' },
     ],
-    reuseRating: 38,
-    engineeringSummary: '将调焦螺旋和俯仰机构统一收回 Rm3di 机身内，令单支镜头更轻更省空间，适合专注 Arca 平板体系的用户。',
+    reuseRating: 58,
+    engineeringSummary: '将调焦螺旋和俯仰机构统一收回 Rm3di 机身内，现亦可通过官方 SKU 010907 接板无缝复用至 Arca-Swiss Pico 与 F-Universalis 体系。',
   },
   {
     id: 'cambo-wrs',
@@ -1763,10 +1764,10 @@ export const OFFICIAL_CAMERA_LENS_MATRIX: CameraOfficialLensProfile[] = [
   },
   {
     cameraId: 'arca-pico',
-    officialSourceDomain: 'arca-swiss-usa.com',
-    officialCfvAdapter: 'Arca-Swiss Pico HBD-V（Hasselblad V 后背接口）',
-    officialX2dAdapter: 'Arca-Swiss Pico HBD-X（SKU 010115 · Hasselblad X 官方转接板）',
-    officialFocalRange: '28mm – 180mm+（B-Mount 010900/010905 · 原厂套装标配 10cm & 15cm 双单轨）',
+    officialSourceDomain: 'arca-swiss-magasin.com / arca-swiss-usa.com',
+    officialCfvAdapter: 'Arca-Swiss Pico HBD-V（整机套装 010029 · 独立接环 010229 · 后背皮腔 010720）',
+    officialX2dAdapter: 'Arca-Swiss Pico HBD-X（整机套装 010015 · 独立接环 010115 · 无反皮腔 010710）',
+    officialFocalRange: '23mm – 180mm+（B-Mount 原厂 24/30/50mm、Rodenstock B-Mount、Copal #0 010900/010905 及 13 款转接板）',
     entries: {
       'canon-tse-17': {
         lensId: 'canon-tse-17',
@@ -2277,9 +2278,9 @@ export const PICO_HASSELBLAD_H_SYSTEM_REQ = {
   eModuleSku: '010500',
   eModuleName: 'Arca-Swiss Pico Aperture Control E-Module (SKU 010500)',
   flangeFocalDistanceMm: 61.63,
-  officialSources: ['arca-swiss-usa.com', 'arca-shop.de'],
+  officialSources: ['arca-swiss-magasin.com', 'arca-swiss-usa.com', 'arca-shop.de'],
   shutterControlNote:
-    '哈苏 HC/HCD 镜头无机械光圈环，在 Pico 上必须组合使用 010909 哈苏 H 接板与 010500 电子光圈控制盒（通过 Mini-USB 接入前组控制光圈），曝光则启用 CFV 100C 或 X2D 100C 电子快门（E-Shutter）。',
+    '哈苏 HC/HCD 镜头无机械光圈环，在 Pico 上必须组合使用 010909 哈苏 H 接板与 010500 电子光圈控制盒（通过前组框内置 HDMI 接口传输光圈控制信号、磁吸固定于机身并以 LCD 屏 +/- 键调节），曝光启用 CFV 100C 或 X2D 100C 电子快门（E-Shutter）。',
   bellowsClearanceNote:
     'H 卡口原生法兰距高达 61.63mm（远长于施耐德 35/47mm XL），因此官方标注全部 12 支 HC/HCD 镜头在 Pico 上均可无机械限位合焦与俯仰；实际可用移轴幅度则由镜头像场决定：HC 系列覆盖传统 645 全像场（~Ø67mm），在 44×33mm 传感器上具备可观移轴余量；HCD 系列为 48×36mm 数字像场优化（~Ø60–62mm），移轴余量相对紧凑。',
 };
@@ -3208,14 +3209,372 @@ export interface Contax645Lens {
 
 export const CONTAX_645_SYSTEM_REQ = {
   mountName: 'Contax 645 卡口（Carl Zeiss T* 镀膜全系 9 支）',
+  lensPlateSku: '010914',
+  lensPlateName: 'Arca-Swiss Pico Lens Board for Contax 645',
+  eModuleSku: '010500',
+  eModuleName: 'Arca-Swiss Pico Aperture Control E-Module',
   flangeFocalDistanceMm: 64.0,
   filmDiagonalMm: 69.7,
   adapterNote:
-    '康泰时 645 原生法兰距高达 64.0mm（长于飞思 M645 的 63.3mm 与哈苏 H 的 61.63mm），在 Arca-Swiss Pico、Cambo Actus、Linhof Techno 等皮腔技术机上配合 CFV 100C / X2D 100C 均具备充裕后焦空间与全行程移轴/俯仰自由度。',
+    'Arca-Swiss 官方为 Pico 提供原厂康泰时 645 专用电子接板（SKU 010914），与 M645（010915）、哈苏 H（010909）共用同一套 010500 光圈控制盒。得益于 64.0mm 长法兰距，搭配 CFV 100C / X2D 100C 均具备充裕皮腔空间与全行程移轴/俯仰自由度。',
   apertureControlNote:
-    '全系 9 支镜头均采用电磁光圈（镜身光圈环为电子编码环，非纯机械连杆）且无镜间快门；转接技术相机需配合 C645 电子光圈控制接板（如 Cambo ACB-C645 / Kipon 或 Fringer C645 电子控制模块），并使用 CFV 100C / X2D 100C 电子快门曝光。',
+    '全系 9 支镜头均采用电磁光圈（镜身光圈环为电子编码环，非纯机械连杆）且无镜间快门；在 Arca-Swiss Pico 上需配官方 010914 C645 电子接板 + 010500 磁吸 OLED 光圈控制盒（在 Cambo Actus 上对应 ACB-C645 方案），并开启 CFV 100C / X2D 100C 电子快门曝光。',
   imageCircleNote:
     '康泰时 645 按 56×41.5mm 全幅 645 胶片画幅（对角线 69.7mm）设计，蔡司镜头普遍留有充沛像场冗余（Ø72–90mm），在 43.8×32.9mm（对角线 54.8mm）传感器上具备 ±7–17mm 实用移轴空间，且 45mm/55mm/80mm/140mm 等主力焦段重量远轻于飞思蓝圈 LS。',
+};
+
+export interface PicoCaseStudyLink {
+  id: string;
+  category: 'official' | 'field-review' | 'video' | 'community';
+  categoryLabel: string;
+  title: string;
+  source: string;
+  summary: string;
+  url: string;
+  relevantTabs: ('arca-pico' | 'contax-645' | 'pico-m645' | 'pico-hc-hcd')[];
+}
+
+export const PICO_CASE_STUDY_LINKS: PicoCaseStudyLink[] = [
+  {
+    id: 'arca-magasin-pico-full',
+    category: 'official',
+    categoryLabel: '法国官方总页',
+    title: 'Arca-Swiss 法国官方商城：Chambre Pico 完整技术规格、全系 SKU 与镜头目录',
+    source: 'arca-swiss-magasin.com',
+    summary: '涵盖机身 950g 机械规格、10 款机身/后背套装、13 款 B-Mount 接板、2026 新款 ARCA 30mm f/5.6、浮动后镜组校准与 Rodenstock B-Mount 全编号。',
+    url: 'https://www.arca-swiss-magasin.com/contents/fr/d105_Chambre_Pico.html',
+    relevantTabs: ['arca-pico', 'contax-645', 'pico-m645', 'pico-hc-hcd'],
+  },
+  {
+    id: 'galerie-photo-pico-intro',
+    category: 'field-review',
+    categoryLabel: '官方推荐评测',
+    title: 'Galerie-Photo：Arca-Swiss Pico 技术架构与设计深度解析',
+    source: 'galerie-photo.com',
+    summary: 'Arca-Swiss 法国官网直接推荐的法语技术深度评测，系统剖析 Pico 机械精密性与 B-Mount 架构。',
+    url: 'https://www.galerie-photo.com/arca-swiss-pico.html',
+    relevantTabs: ['arca-pico', 'contax-645', 'pico-m645', 'pico-hc-hcd'],
+  },
+  {
+    id: 'galerie-photo-pico-pratique',
+    category: 'field-review',
+    categoryLabel: '官方推荐实战',
+    title: 'Galerie-Photo：Arca-Swiss Pico 现场实战上手体验（Prise en main）',
+    source: 'galerie-photo.com',
+    summary: 'Arca-Swiss 官网推荐的实地拍摄操作手记，详解后组移轴、Micro-Orbix 俯仰与外拍工作流。',
+    url: 'https://www.galerie-photo.com/arca-swiss-pico-pratique.html',
+    relevantTabs: ['arca-pico', 'contax-645', 'pico-m645', 'pico-hc-hcd'],
+  },
+  {
+    id: 'arca-010914-contax645',
+    category: 'official',
+    categoryLabel: '官方接板',
+    title: 'Arca-Swiss Pico Contax 645 专用电子接板（SKU 010914）',
+    source: 'arca-swiss-usa.com',
+    summary: 'Arca-Swiss 官方 Contax 645 卡口接板页面，内置电子触点，经前组 HDMI 接 010500 控制盒实现全系蔡司电磁光圈控制。',
+    url: 'https://arca-swiss-usa.com/products/pico-lens-board-for-contax-645',
+    relevantTabs: ['arca-pico', 'contax-645'],
+  },
+  {
+    id: 'arca-pico-boards-all',
+    category: 'official',
+    categoryLabel: '官方接板',
+    title: 'Arca-Swiss Pico 全系镜头接板目录（C645 / M645 / 哈苏 H·V / Copal）',
+    source: 'arca-swiss-usa.com',
+    summary: '涵盖 010914（Contax 645）、010915（Mamiya/Phase One 645）、010909（Hasselblad H）及佳能/尼康/大画幅接板全清单。',
+    url: 'https://arca-swiss-usa.com/collections/lens-board-system',
+    relevantTabs: ['arca-pico', 'contax-645', 'pico-m645', 'pico-hc-hcd'],
+  },
+  {
+    id: 'digitalback-010500',
+    category: 'official',
+    categoryLabel: '官方电控',
+    title: 'Arca-Swiss Pico 电子光圈控制盒 E-Module（SKU 010500）',
+    source: 'digitalback.com (Capture Integration)',
+    summary: '磁吸式 LCD 光圈控制模块详解：一盒通用 ARCA 24/30/50mm、Contax 645、飞思/玛米亚 M645 与哈苏 HC/HCD。',
+    url: 'https://digitalback.com/products/arca-swiss-pico-aperture-control-e-module',
+    relevantTabs: ['arca-pico', 'contax-645', 'pico-m645', 'pico-hc-hcd'],
+  },
+  {
+    id: 'arca-pico-brochure-pdf',
+    category: 'official',
+    categoryLabel: '官方手册 PDF',
+    title: 'Arca-Swiss Pico 官方完整产品手册与兼容系统图谱（PDF）',
+    source: 'galerie-photo.com',
+    summary: '官方发布的 Pico 完整规格书，包含移轴/Micro-Orbix 俯仰行程、无反/中画幅后背与各卡口接板组合说明。',
+    url: 'https://www.galerie-photo.com/manuels/ARCA-SWISS-Brochure-Pico-A4-SIMPLES-WEB.pdf',
+    relevantTabs: ['arca-pico', 'contax-645', 'pico-m645', 'pico-hc-hcd'],
+  },
+  {
+    id: 'optaxis-pico-zh',
+    category: 'field-review',
+    categoryLabel: '中文深度解析',
+    title: 'Arca-Swiss Pico 实战解析与镜头转接工作流（中文专题）',
+    source: 'optaxis.app',
+    summary: '中文视角的 Pico 机身结构、中画幅与无反后背装机思路及技术机外拍流程参考。',
+    url: 'https://www.optaxis.app/marketing/articles/pico-app-zh.html',
+    relevantTabs: ['arca-pico', 'contax-645', 'pico-m645', 'pico-hc-hcd'],
+  },
+  {
+    id: 'yt-barrett-pico',
+    category: 'video',
+    categoryLabel: '建筑实拍视频',
+    title: 'Christopher Barrett：Arca-Swiss Pico + ARCA 30mm 建筑摄影实地评测（YouTube）',
+    source: 'YouTube',
+    summary: 'Arca-Swiss 法国官网推荐视频：职业建筑摄影师实地演示 Pico 搭配 ARCA 30mm 与数字后背在建筑外景中的操控与俯仰流程。',
+    url: 'https://www.youtube.com/watch?v=_xZz5E7CeSw',
+    relevantTabs: ['arca-pico', 'pico-m645', 'pico-hc-hcd'],
+  },
+  {
+    id: 'yt-pico-walkthrough',
+    category: 'video',
+    categoryLabel: '系统实操视频',
+    title: 'Arca-Swiss Pico 镜头换装与移轴实操演示（YouTube）',
+    source: 'YouTube',
+    summary: '展示 Pico 紧凑单轨快拆镜头板、皮腔压缩与实拍取景操作细节。',
+    url: 'https://www.youtube.com/watch?v=ZH47cTbJegc',
+    relevantTabs: ['arca-pico', 'contax-645', 'pico-m645', 'pico-hc-hcd'],
+  },
+  {
+    id: 'apalmanac-pico',
+    category: 'field-review',
+    categoryLabel: '建筑摄影媒评',
+    title: 'AP Almanac：Arca-Swiss Pico 建筑摄影系统深度介绍',
+    source: 'apalmanac.com',
+    summary: '建筑摄影专业媒体对 Pico 架构设计、轻量化便携性与大画幅/中画幅镜头群适配逻辑的系统分析。',
+    url: 'https://apalmanac.com/gear/introducing-the-new-arca-swiss-pico-system-185749',
+    relevantTabs: ['arca-pico', 'pico-m645', 'pico-hc-hcd'],
+  },
+  {
+    id: 'peartree-pico',
+    category: 'field-review',
+    categoryLabel: '器材博客实测',
+    title: 'PearTree Photo：Arca-Swiss Pico 轻量化技术机与大行程移轴实测',
+    source: 'peartreephotoblog.wordpress.com',
+    summary: '详述 Pico 在外拍中的机身刚性、多卡口接板扩展与建筑立面移轴实战体验。',
+    url: 'https://peartreephotoblog.wordpress.com/2024/06/19/arca-swiss-pico-system-compact-lightweight-technical-camera-with-exceptional-movement/',
+    relevantTabs: ['arca-pico', 'contax-645', 'pico-m645', 'pico-hc-hcd'],
+  },
+  {
+    id: 'note-jp-pico',
+    category: 'field-review',
+    categoryLabel: '日系用户实拍',
+    title: 'Note.com 日本用户 Arca-Swiss Pico 实拍与镜头搭配手记',
+    source: 'note.com',
+    summary: '真实购机用户记录的 Pico 装机细节、中画幅/大画幅镜头实拍样张与便携性反馈。',
+    url: 'https://note.com/maru8164/n/n07ece6f946b0?hl=en',
+    relevantTabs: ['arca-pico', 'contax-645', 'pico-m645', 'pico-hc-hcd'],
+  },
+  {
+    id: 'fredmiranda-pico',
+    category: 'community',
+    categoryLabel: '玩家实拍讨论',
+    title: 'FredMiranda 论坛：Arca-Swiss Pico 实拍样片与各卡口镜头转接讨论',
+    source: 'fredmiranda.com',
+    summary: '海外中画幅与技术机发烧友持续更新的 Pico 实战帖，含各焦段像场边缘实测与转接心得。',
+    url: 'https://www.fredmiranda.com/forum/topic/1927824/0',
+    relevantTabs: ['arca-pico', 'contax-645', 'pico-m645', 'pico-hc-hcd'],
+  },
+  {
+    id: 'reddit-fujigfx-pico',
+    category: 'community',
+    categoryLabel: '社区转接经验',
+    title: 'Reddit r/FujiGFX：Arca-Swiss Pico 搭配 44×33 中画幅后背与镜头实测讨论',
+    source: 'reddit.com',
+    summary: '44×33 中画幅用户关于 Pico 选镜（含大画幅头与 645 镜头）、电子光圈模块与移轴暗角的一手问答。',
+    url: 'https://www.reddit.com/r/FujiGFX/comments/1mzwjw5/arca_swiss_pico/',
+    relevantTabs: ['arca-pico', 'contax-645', 'pico-m645', 'pico-hc-hcd'],
+  },
+];
+
+// ============================================================================
+// ARCA-SWISS PICO OFFICIAL MODULAR SYSTEM CATALOG
+// Verified against official Arca-Swiss France catalog:
+// https://www.arca-swiss-magasin.com/contents/fr/d105_Chambre_Pico.html
+// ============================================================================
+export interface PicoNativeLensItem {
+  sku: string;
+  model: string;
+  focalLength: string;
+  imageCircleMm: number;
+  filterThread: string;
+  weightGrams: number | null;
+  requires010500: boolean;
+  isNew2026?: boolean;
+  conversionSku?: string;
+  launchPriceNote?: string;
+  notes: string;
+}
+
+export interface PicoRodenstockBMountRow {
+  model: string;
+  focalMm: number;
+  imageCircleNote: string;
+  apertureOnlySku: string;
+  xShutterSku: string | null;
+  copal0Sku: string | null;
+  hasFloatingElement: boolean;
+}
+
+export interface PicoOfficialBoardSku {
+  sku: string;
+  name: string;
+  targetMount: string;
+  requires010500: boolean;
+  direction: 'to-pico' | 'pico-to-large';
+  note: string;
+}
+
+export interface PicoCameraSetSku {
+  setSku: string;
+  adapterSku: string;
+  systemName: string;
+  category: 'mirrorless' | 'digital-back';
+  bellowsSku: '010710' | '010720';
+  highlightForHasselblad?: boolean;
+}
+
+export const PICO_OFFICIAL_SYSTEM_CATALOG = {
+  sourceUrl: 'https://www.arca-swiss-magasin.com/contents/fr/d105_Chambre_Pico.html',
+  sourceLabel: 'arca-swiss-magasin.com · ARCA-SWISS 法国贝桑松官方技术目录',
+  coreEngineeringSpecs: [
+    { label: '机身净重', value: '950 g', detail: '不含皮腔、后组接环与镜头板；航空级精密铝合金，法国贝桑松手工装配' },
+    { label: '后组水平 / 垂直移轴', value: '±20 mm / ±20 mm', detail: '自锁微米齿轮，每 3 mm 带清晰定位手感刻度，镜头光心不动实现零视差拼接' },
+    { label: '前组 Micro-Orbix® 俯仰 / 摇摆', value: '±10° / ±10°', detail: '中轴摇篮式自锁微米齿轮，每 1° 带定位手感刻度，支持俯仰与摇摆同时复合' },
+    { label: '调焦与浮动镜组校准', value: '可编程止点卡位', detail: '自锁微米调焦轮内置记忆卡位（cliquet），标配 10 cm 短轨与 15 cm 长轨' },
+    { label: '前组电控与皮腔接口', value: 'HDMI + 磁吸皮腔', detail: '前组框内置 HDMI 接口直传光圈信号，磁吸挂点固定 010500 LCD 控制盒；皮革皮腔前后磁吸快拆' },
+    { label: '水平仪与云台兼容', value: '3 支管状水平仪', detail: '后组集成 3 支易读管状水平仪；整机套装同时附带 Classic 与 monoball®Fix 双快装板' },
+  ],
+  bellowsSkus: [
+    {
+      sku: '010710',
+      name: 'Pico 无反相机专用磁吸皮革皮腔',
+      detail: '适配 X2D 100C（HBD-X）、Fuji GFX、Sony E、L-Mount、Canon R、Nikon Z、Leica M、Fuji X 等无反机身套装',
+    },
+    {
+      sku: '010720',
+      name: 'Pico 数字后背专用磁吸皮革皮腔',
+      detail: '适配 Hasselblad CFV 100C（HBD-V）与 Phase One IQ 系列数字后背套装',
+    },
+  ],
+  eModule: {
+    sku: '010500',
+    name: 'Pico Aperture Control E-Module（电子光圈控制盒）',
+    interfaceDetail: '经前组框内置 HDMI 接口传输光圈控制信号，磁吸固定于机身侧翼，机身配备 + / - 按键与 LCD 实时光圈值显示。',
+    requiredFor: 'ARCA 24mm / 30mm / 50mm 原厂镜头、010915（飞思蓝圈/M645）、010914（Contax 645）、010909（Hasselblad H）。',
+    firmwareNote: '已购 010500 老用户若升级搭配 2026 新款 ARCA 30mm f/5.6（010530 / 010530.1），返厂可免费刷新控制盒固件。',
+  },
+  floatingElementCalibrationSteps: [
+    {
+      step: '01',
+      title: '导轨合焦无穷远',
+      detail: '装好带浮动后镜组的镜头（如 ARCA 24/30/50mm 等），先旋转 Pico 机身微米调焦轮使画面精准合焦于无穷远。',
+    },
+    {
+      step: '02',
+      title: '一键锁定校准卡位（Cliquet）',
+      detail: '拨动机身可编程校准止点卡位，将当前法兰距基准位置机械记忆；后续换镜回装一卡即归零。',
+    },
+    {
+      step: '03',
+      title: '改用镜身对焦环拍摄',
+      detail: '固定导轨不动，全程使用镜头自身对焦环调焦，从而保持浮动后镜组随物距联动的最佳边缘像质校正（传统无浮动镜组大画幅镜头仍由 Pico 机身调焦轮合焦）。',
+    },
+  ],
+  picoVsTiltShiftAdvantages: [
+    {
+      dimension: '移轴行程与接片',
+      tsLens: '单轴 ±12 mm，转动切换方向',
+      picoAdvantage: '双轴独立 ±20 mm（每 3 mm 定位），双轴同步叠加与接片覆盖大幅翻倍',
+    },
+    {
+      dimension: '构图视点与视差',
+      tsLens: '移动前镜组光心，产生轻微视差位移',
+      picoAdvantage: '移动后组传感器在像场内取景，镜头光心绝对静止，建筑拼接零视差',
+    },
+    {
+      dimension: '俯仰与摇摆复合',
+      tsLens: '仅能单独垂直俯仰或单独水平摇摆，无法同时叠加',
+      picoAdvantage: '前组 Micro-Orbix® 支持 Tilt ±10° 与 Swing ±10° 同步复合控制',
+    },
+    {
+      dimension: '操控分离与系统延续',
+      tsLens: '对焦、俯仰、移轴旋钮挤在镜筒上；换卡口难复用',
+      picoAdvantage: '后组管移轴、前组/镜身管焦面互不干扰；从无反升级数字后背只需换一枚后组接环（如 010115 → 010229）',
+    },
+  ],
+  nativeArcaLenses: [
+    {
+      sku: '010524',
+      model: 'ARCA 24 mm（B-Mount 专用广角）',
+      focalLength: '24 mm',
+      imageCircleMm: 67.2,
+      filterThread: '82 mm',
+      weightGrams: null,
+      requires010500: true,
+      notes: '光学水准对标 Canon TS-E 24mm II；配备浮动后镜组，须配合 010500 光圈控制盒与机身校准止点使用。',
+    },
+    {
+      sku: '010530',
+      model: 'ARCA 30 mm f/5.6（2026 新品 · B-Mount）',
+      focalLength: '30 mm',
+      imageCircleMm: 90,
+      filterThread: '105 mm',
+      weightGrams: 725,
+      requires010500: true,
+      isNew2026: true,
+      conversionSku: '010530.1（支持客户现有 Fuji 30mm 返厂改口）',
+      launchPriceNote: '首发参考价 4,500 € HT（EXW）',
+      notes: '专为超高像素建筑/室内打造的 Ø90mm 巨像场广角（725g）；官方认证兼容全部无反（含哈苏 X / GFX）与数字后背（CFV / IQ）且全行程动作无任何限制。',
+    },
+    {
+      sku: '010550',
+      model: 'ARCA 50 mm（B-Mount 专用标头）',
+      focalLength: '50 mm',
+      imageCircleMm: 67.2,
+      filterThread: '77 mm',
+      weightGrams: null,
+      requires010500: true,
+      notes: '光学水准对标 Canon TS-E 50mm；配备浮动后镜组，须配合 010500 光圈控制盒与机身校准止点使用。',
+    },
+  ] as PicoNativeLensItem[],
+  rodenstockBMountCatalog: [
+    { model: 'HR Digaron-S 5.6/23', focalMm: 23, imageCircleNote: 'Ø70 mm', apertureOnlySku: '50412311', xShutterSku: '50412312', copal0Sku: '50412310', hasFloatingElement: false },
+    { model: 'HR Digaron-W 4.0/32', focalMm: 32, imageCircleNote: 'Ø90 mm', apertureOnlySku: '50403211', xShutterSku: '50403212', copal0Sku: '50403210', hasFloatingElement: false },
+    { model: 'HR Digaron-W 4.0/40', focalMm: 40, imageCircleNote: 'Ø90 mm', apertureOnlySku: '50404011', xShutterSku: '50404012', copal0Sku: '50404010', hasFloatingElement: false },
+    { model: 'HR Digaron-W 4.0/50', focalMm: 50, imageCircleNote: 'Ø90 mm', apertureOnlySku: '50405011', xShutterSku: '50405012', copal0Sku: '50405010', hasFloatingElement: false },
+    { model: 'HR Digaron-W 5.6/70', focalMm: 70, imageCircleNote: 'Ø100 mm', apertureOnlySku: '50407011', xShutterSku: '50407012', copal0Sku: '50407010', hasFloatingElement: false },
+    { model: 'HR Digaron-SW 5.6/90', focalMm: 90, imageCircleNote: 'Ø120 mm', apertureOnlySku: '50429011', xShutterSku: '50429012', copal0Sku: '50429010', hasFloatingElement: false },
+    { model: 'HR Digaron Macro 5.6/105 float', focalMm: 105, imageCircleNote: 'Ø82 mm（近摄更大）', apertureOnlySku: '50408011', xShutterSku: null, copal0Sku: null, hasFloatingElement: true },
+    { model: 'HR Digaron-SW 6.5/138 float', focalMm: 138, imageCircleNote: 'Ø110 mm（无穷远）', apertureOnlySku: '50421311', xShutterSku: '50421312', copal0Sku: null, hasFloatingElement: true },
+  ] as PicoRodenstockBMountRow[],
+  lensBoards: [
+    { sku: '010900', name: 'B-Mount → Copal #0 平接板', targetMount: 'Copal #0', requires010500: false, direction: 'to-pico', note: '大画幅数字头标准平接板（0mm）' },
+    { sku: '010905', name: 'B-Mount → Copal #0 10mm 凹板', targetMount: 'Copal #0 (-10mm)', requires010500: false, direction: 'to-pico', note: '官方星号 (*) 广角必配凹板，释放 10mm 后焦空间' },
+    { sku: '010906', name: 'B-Mount → M39 螺口接板', targetMount: 'M39', requires010500: false, direction: 'to-pico', note: '转接放大头、微距工业头与 M39 螺口镜头' },
+    { sku: '010907', name: 'B-Mount → Arca R-Mount 接板', targetMount: 'Arca R-Mount', requires010500: false, direction: 'to-pico', note: '直接复用 Rm3di / Factum 已购 R-Mount 镜头群' },
+    { sku: '010908', name: 'B-Mount → Hasselblad V 接板', targetMount: 'Hasselblad V', requires010500: false, direction: 'to-pico', note: '转接哈苏 V 系统 C/CF/CFi/CFE 蔡司镜头（机械光圈）' },
+    { sku: '010909', name: 'B-Mount → Hasselblad H 接板', targetMount: 'Hasselblad H', requires010500: true, direction: 'to-pico', note: '支持全系 12 支 HC/HCD 镜头全动作无限制（必配 010500）' },
+    { sku: '010910', name: 'B-Mount → Rodenstock 105mm 专用板', targetMount: 'Rodenstock 105 Macro', requires010500: false, direction: 'to-pico', note: '专配罗敦司得 HR Digaron Macro 105mm float' },
+    { sku: '010912', name: 'B-Mount → Pentax 645 接板', targetMount: 'Pentax 645', requires010500: false, direction: 'to-pico', note: '转接宾得 645 A/FA/D-FA 中画幅镜头群' },
+    { sku: '010913', name: 'B-Mount → Rodenstock 138mm 专用板', targetMount: 'Rodenstock 138 SW', requires010500: false, direction: 'to-pico', note: '专配罗敦司得 HR Digaron-SW 138mm f/6.5 float' },
+    { sku: '010914', name: 'B-Mount → Contax 645 接板', targetMount: 'Contax 645', requires010500: true, direction: 'to-pico', note: '支持康泰时 645 蔡司 T* 全系 9 支镜头（必配 010500）' },
+    { sku: '010915', name: 'B-Mount → Mamiya 645 / Phase One 接板', targetMount: 'M645 / Blue Ring', requires010500: true, direction: 'to-pico', note: '支持飞思蓝圈 LS / M645 AFD（必配 010500）及机械手动头' },
+    { sku: '010916', name: 'B-Mount → Mamiya RZ / RB 接板', targetMount: 'Mamiya RZ-RB', requires010500: false, direction: 'to-pico', note: '转接玛米亚 6×7 巨像场 RZ67 / RB67 镜头' },
+    { sku: '091015', name: '110×110mm 平板 → Pico B-Mount（反向转接）', targetMount: 'F-Line / M-Line', requires010500: false, direction: 'pico-to-large', note: '将 Pico B-Mount 镜头反向安装到 Arca F-Line / F-Universalis / M-Line' },
+  ] as PicoOfficialBoardSku[],
+  cameraSets: [
+    { setSku: '010029', adapterSku: '010229', systemName: 'Hasselblad V 数字后背（CFV 100C / CFV II 50C）', category: 'digital-back', bellowsSku: '010720', highlightForHasselblad: true },
+    { setSku: '010015', adapterSku: '010115', systemName: 'Hasselblad X 无反机身（X2D 100C / X1D II）', category: 'mirrorless', bellowsSku: '010710', highlightForHasselblad: true },
+    { setSku: '010025', adapterSku: '010225', systemName: 'Phase One IQ 系列数字后背（IQ4 150MP 等）', category: 'digital-back', bellowsSku: '010720' },
+    { setSku: '010010', adapterSku: '010110', systemName: 'Fujifilm GFX 中画幅无反', category: 'mirrorless', bellowsSku: '010710' },
+    { setSku: '010011', adapterSku: '010111', systemName: 'Sony E 卡口无反', category: 'mirrorless', bellowsSku: '010710' },
+    { setSku: '010012', adapterSku: '010112', systemName: 'Leica / Sigma / Panasonic L-Mount', category: 'mirrorless', bellowsSku: '010710' },
+    { setSku: '010013', adapterSku: '010113', systemName: 'Canon RF 卡口无反', category: 'mirrorless', bellowsSku: '010710' },
+    { setSku: '010014', adapterSku: '010114', systemName: 'Nikon Z 卡口无反', category: 'mirrorless', bellowsSku: '010710' },
+    { setSku: '010016', adapterSku: '010116', systemName: 'Leica M 旁轴数码机身', category: 'mirrorless', bellowsSku: '010710' },
+    { setSku: '010017', adapterSku: '010117', systemName: 'Fujifilm X 卡口无反', category: 'mirrorless', bellowsSku: '010710' },
+  ] as PicoCameraSetSku[],
 };
 
 export const CONTAX_645_LENSES: Contax645Lens[] = [
@@ -3241,7 +3600,7 @@ export const CONTAX_645_LENSES: Contax645Lens[] = [
     focusMode: 'AF/MF 离合',
     flangeFocalDistanceMm: 64.0,
     weightGrams: 900,
-    cfv100cStatus: '✓ 支持（C645 电子光圈接板）',
+    cfv100cStatus: '✓ 支持（Pico 010914 + 010500）',
     x2d100cStatus: '✓ 支持（64mm 长法兰距零干涉）',
     xianyuPriceMinRmb: 8500,
     xianyuPriceMaxRmb: 13500,
@@ -3272,7 +3631,7 @@ export const CONTAX_645_LENSES: Contax645Lens[] = [
     focusMode: 'AF/MF 离合',
     flangeFocalDistanceMm: 64.0,
     weightGrams: 485,
-    cfv100cStatus: '✓ 支持（C645 电子光圈接板）',
+    cfv100cStatus: '✓ 支持（Pico 010914 + 010500）',
     x2d100cStatus: '✓ 支持（全行程移轴无阻碍）',
     xianyuPriceMinRmb: 5500,
     xianyuPriceMaxRmb: 8800,
@@ -3303,7 +3662,7 @@ export const CONTAX_645_LENSES: Contax645Lens[] = [
     focusMode: 'AF/MF 离合',
     flangeFocalDistanceMm: 64.0,
     weightGrams: 660,
-    cfv100cStatus: '✓ 支持（C645 电子光圈接板）',
+    cfv100cStatus: '✓ 支持（Pico 010914 + 010500）',
     x2d100cStatus: '✓ 支持（全行程移轴无阻碍）',
     xianyuPriceMinRmb: 6500,
     xianyuPriceMaxRmb: 10500,
@@ -3334,7 +3693,7 @@ export const CONTAX_645_LENSES: Contax645Lens[] = [
     focusMode: 'AF/MF 离合',
     flangeFocalDistanceMm: 64.0,
     weightGrams: 560,
-    cfv100cStatus: '✓ 支持（C645 电子光圈接板）',
+    cfv100cStatus: '✓ 支持（Pico 010914 + 010500）',
     x2d100cStatus: '✓ 支持（全行程移轴无阻碍）',
     xianyuPriceMinRmb: 13500,
     xianyuPriceMaxRmb: 21000,
@@ -3365,7 +3724,7 @@ export const CONTAX_645_LENSES: Contax645Lens[] = [
     focusMode: '纯手动 MF（1:1 微距）',
     flangeFocalDistanceMm: 64.0,
     weightGrams: 760,
-    cfv100cStatus: '✓ 支持（C645 电子光圈接板）',
+    cfv100cStatus: '✓ 支持（Pico 010914 + 010500）',
     x2d100cStatus: '✓ 支持（自带双伸微距调焦筒）',
     xianyuPriceMinRmb: 8000,
     xianyuPriceMaxRmb: 13500,
@@ -3396,7 +3755,7 @@ export const CONTAX_645_LENSES: Contax645Lens[] = [
     focusMode: 'AF/MF 离合',
     flangeFocalDistanceMm: 64.0,
     weightGrams: 670,
-    cfv100cStatus: '✓ 支持（C645 电子光圈接板）',
+    cfv100cStatus: '✓ 支持（Pico 010914 + 010500）',
     x2d100cStatus: '✓ 支持（无需拉长导轨）',
     xianyuPriceMinRmb: 4200,
     xianyuPriceMaxRmb: 6800,
@@ -3427,7 +3786,7 @@ export const CONTAX_645_LENSES: Contax645Lens[] = [
     focusMode: 'AF/MF 离合',
     flangeFocalDistanceMm: 64.0,
     weightGrams: 810,
-    cfv100cStatus: '✓ 支持（C645 电子光圈接板）',
+    cfv100cStatus: '✓ 支持（Pico 010914 + 010500）',
     x2d100cStatus: '✓ 支持（短导轨直挂无压力）',
     xianyuPriceMinRmb: 4000,
     xianyuPriceMaxRmb: 6500,
@@ -3458,7 +3817,7 @@ export const CONTAX_645_LENSES: Contax645Lens[] = [
     focusMode: 'AF/MF 离合',
     flangeFocalDistanceMm: 64.0,
     weightGrams: 1680,
-    cfv100cStatus: '✓ 支持（务必依托镜头脚架环承重）',
+    cfv100cStatus: '✓ 支持（010914 + 依托脚架环承重）',
     x2d100cStatus: '✓ 支持（依托镜头脚架环防前倾）',
     xianyuPriceMinRmb: 16000,
     xianyuPriceMaxRmb: 25000,
@@ -3489,7 +3848,7 @@ export const CONTAX_645_LENSES: Contax645Lens[] = [
     focusMode: 'AF/MF 离合',
     flangeFocalDistanceMm: 64.0,
     weightGrams: 1010,
-    cfv100cStatus: '✓ 支持（C645 电子光圈接板）',
+    cfv100cStatus: '✓ 支持（Pico 010914 + 010500）',
     x2d100cStatus: '✓ 支持（锁紧移轴阻尼）',
     xianyuPriceMinRmb: 6500,
     xianyuPriceMaxRmb: 10500,
@@ -3501,6 +3860,6 @@ export const CONTAX_645_LENSES: Contax645Lens[] = [
 ];
 
 export const GENERATED_IMAGES = {
-  heroCamera: heroCameraImg,
+  heroCamera: '/assets/aistudio/arca_swiss_pico_official_hero.jpg',
   archFacade: archFacadeImg,
 };

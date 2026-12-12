@@ -10,7 +10,15 @@
 export type ChartCellStatus = 'OK' | 'OK*' | 'NO TILT*' | 'NO MOVEMENT*' | 'X';
 
 export interface OfficialChartLensRow {
-  lensGroup: 'Rodenstock HR' | 'Other Rodenstock' | 'Schneider' | 'Canon TS-E' | 'Hasselblad H' | 'Cambo Actar';
+  lensGroup:
+    | 'Arca-Swiss 原厂'
+    | 'Rodenstock HR'
+    | 'Other Rodenstock'
+    | 'Schneider'
+    | 'Canon TS-E'
+    | 'Hasselblad H'
+    | '中画幅转接体系'
+    | 'Cambo Actar';
   lensName: string;
   hbdV: ChartCellStatus; // Hasselblad CFV 100C (Digital Back / V-Mount)
   hbdX: ChartCellStatus; // Hasselblad X2D 100C (Mirrorless / X-Mount)
@@ -43,32 +51,37 @@ const ARCA_PICO_CHART: CameraOfficialLensChart = {
   cameraId: 'arca-pico',
   cameraName: 'Arca-Swiss Pico',
   brand: 'Arca-Swiss',
-  sourceLabel: 'ARCA-SWISS Pico 官方镜头适配清单（arca-swiss-usa.com 官方中文对照表）',
-  asteriskRule: '*带星号（OK* / NO MOVEMENT*）需配 10mm 凹板，官方编号 SKU 010905；无星号使用 010900 平接板',
-  hbdVLabel: 'HBD - V（CFV 100C 后背）',
-  hbdXLabel: 'HBD - X（X2D 100C 机身 · SKU 010115）',
+  sourceLabel: 'ARCA-SWISS 法国官方商城 d105_Chambre_Pico.html & arca-swiss-usa.com 官方镜头清单',
+  asteriskRule: '*带星号（OK* / NO MOVEMENT*）需配 10mm 凹板（SKU 010905）或专用卡口接板；Copal #0 标准直装用 010900 平接板，电子光圈镜头须配 010500（经前组 HDMI 传输）',
+  hbdVLabel: 'HBD - V（CFV 100C · 010229 / 010720）',
+  hbdXLabel: 'HBD - X（X2D 100C · 010115 / 010710）',
   referenceImageUrl: '/assets/aistudio/pico_official_lens_chart_clean.jpg',
   referenceImageCaption: 'ARCA-SWISS Pico 官方原版镜头列表（含 Fuji GFX / Sony E / Nikon Z / HBD-X / HBD-V / Phase One IQ 完整对照）',
   systemNotes: [
     '关键勘误核实：根据官方清单，Schneider 47 XL Digitar 在 HBD-X（X2D 100C）上为「OK*」（配 010905 10mm 凹板即全功能适配），仅在 Fuji GFX / Sony E / L-Mount / Canon R 上受限为 NO MOVEMENT*、Nikon Z 为 NO TILT*！',
-    '根据官方清单，Schneider 35 XL Apo-Digitar 在 HBD-V（CFV 100C）上为「OK*」（配 010905 10mm 凹板），在 HBD-X（X2D 100C）上为「X」不支持。',
-    '标准清单收录至施耐德 120 N / 120 asph. 与罗敦司得 138 HR；Pico 原厂套装已标配 10 cm 与 15 cm 双单轨，使用 180mm T 时须切换为套装自带 15cm 单轨并配 +45mm 礼帽前伸板。',
-    '另可通过官方 SKU 010909 哈苏 H 接板 + SKU 010500 电子光圈控制盒完整支持 12 支哈苏 HC / HCD 镜头，并通过 SKU 010915 M645 接板（+ 010500）支持 22 支飞思蓝圈 LS / 玛米亚 645 镜头（见上方专属标签）。',
+    'Arca-Swiss 原厂 B-Mount 镜头新增 2026 款 ARCA 30mm f/5.6（SKU 010530，Ø90mm 像场、725g、105mm 滤镜，另提供 010530.1 Fuji 30mm 改口），全系无反与数字后背均全动作无限制；ARCA 24/30/50mm 均带浮动后镜组，须配合机身止点校准卡位（cliquet）与 010500 光圈盒。',
+    'Rodenstock HR 原厂提供 B-Mount 预装三版本：Aperture Only（纯光圈筒 504...11）、X-Shutter（504...12）与客户自供 Copal #0（504...10）；105 Macro / 138 SW 亦配有专用接板 010910 / 010913。',
+    '多卡口电子与机械扩展：经 010909（哈苏 H 12 支）、010915（飞思蓝圈/M645 22 支）、010914（康泰时 645 蔡司 9 支）+ 010500 控制盒完整支持三大中画幅体系，并可通过 010907 复用 Arca R-Mount 镜头、091015 反向复用于 F-Line / M-Line。',
   ],
   rows: [
-    // Rodenstock HR (12) — exact row-by-row transcription from official Pico chart
-    { lensGroup: 'Rodenstock HR', lensName: '23 HR Digaron-S', hbdV: 'OK', hbdX: 'X', boardOrNote: 'HBD-V 平板 010900；HBD-X 不支持' },
+    // Arca-Swiss Native B-Mount Lenses (3 — verified on arca-swiss-magasin.com)
+    { lensGroup: 'Arca-Swiss 原厂', lensName: 'ARCA 24mm B-Mount (SKU 010524)', hbdV: 'OK*', hbdX: 'OK*', boardOrNote: 'Ø67.2mm 像场（对标 Canon TS-E 24 II），浮动后镜组配止点校准 + 必配 010500 光圈控制盒' },
+    { lensGroup: 'Arca-Swiss 原厂', lensName: 'ARCA 30mm f/5.6 B-Mount (SKU 010530 · 2026 新品)', hbdV: 'OK*', hbdX: 'OK*', boardOrNote: 'Ø90mm 像场 / 725g / Ø105mm 滤镜，全无反与数字后背全动作无限制；另支持 010530.1 Fuji 30mm 改口；必配 010500（老盒免费升级）' },
+    { lensGroup: 'Arca-Swiss 原厂', lensName: 'ARCA 50mm B-Mount (SKU 010550)', hbdV: 'OK*', hbdX: 'OK*', boardOrNote: 'Ø67.2mm 像场（对标 Canon TS-E 50），浮动后镜组配止点校准 + 必配 010500 光圈控制盒' },
+
+    // Rodenstock HR (12) — exact row-by-row transcription from official Pico chart + magasin B-Mount SKUs
+    { lensGroup: 'Rodenstock HR', lensName: '23 HR Digaron-S', hbdV: 'OK', hbdX: 'X', boardOrNote: 'HBD-V 平板 010900 或原厂 B-Mount (50412311/12/10)；HBD-X 不支持' },
     { lensGroup: 'Rodenstock HR', lensName: '28 HR Digaron-S', hbdV: 'OK', hbdX: 'NO MOVEMENT*', boardOrNote: 'HBD-V 平板 OK；HBD-X 仅可合焦无移轴（原表 NO MOVEMENT）' },
-    { lensGroup: 'Rodenstock HR', lensName: '32 HR Digaron-W', hbdV: 'OK', hbdX: 'NO MOVEMENT*', boardOrNote: 'HBD-V 平板 OK；HBD-X 仅可合焦无移轴（原表 NO MOVEMENT）' },
+    { lensGroup: 'Rodenstock HR', lensName: '32 HR Digaron-W', hbdV: 'OK', hbdX: 'NO MOVEMENT*', boardOrNote: 'HBD-V 平板 / B-Mount (50403211/12/10) OK；HBD-X 仅可合焦无移轴' },
     { lensGroup: 'Rodenstock HR', lensName: '35 HR Digaron-S', hbdV: 'OK', hbdX: 'NO MOVEMENT*', boardOrNote: 'HBD-V 平板 OK；HBD-X 需 010905 凹板且无移轴（NO MOVEMENT*）' },
-    { lensGroup: 'Rodenstock HR', lensName: '40 HR Digaron-W', hbdV: 'OK', hbdX: 'NO MOVEMENT*', boardOrNote: 'HBD-V 平板 OK；HBD-X 仅可合焦无移轴（原表 NO MOVEMENT）' },
-    { lensGroup: 'Rodenstock HR', lensName: '50 HR Digaron-W', hbdV: 'OK', hbdX: 'OK', boardOrNote: 'HBD-V / HBD-X 均以 010900 平板完全适配（GFX/E/R 为 NO MOVEMENT）' },
+    { lensGroup: 'Rodenstock HR', lensName: '40 HR Digaron-W', hbdV: 'OK', hbdX: 'NO MOVEMENT*', boardOrNote: 'HBD-V 平板 / B-Mount (50404011/12/10) OK；HBD-X 仅可合焦无移轴' },
+    { lensGroup: 'Rodenstock HR', lensName: '50 HR Digaron-W', hbdV: 'OK', hbdX: 'OK', boardOrNote: 'HBD-V / HBD-X 均以 010900 平板或 B-Mount (50405011/12/10) 完全适配' },
     { lensGroup: 'Rodenstock HR', lensName: '60 HR Digaron-S', hbdV: 'OK', hbdX: 'OK', boardOrNote: '全卡口 OK（010900 平接板）' },
-    { lensGroup: 'Rodenstock HR', lensName: '70 HR Digaron-W', hbdV: 'OK', hbdX: 'OK', boardOrNote: '全卡口 OK（010900 平接板）' },
-    { lensGroup: 'Rodenstock HR', lensName: '90 HR Digaron-SW', hbdV: 'OK', hbdX: 'OK', boardOrNote: '全卡口 OK（010900 平接板）' },
+    { lensGroup: 'Rodenstock HR', lensName: '70 HR Digaron-W', hbdV: 'OK', hbdX: 'OK', boardOrNote: '全卡口 OK（010900 平板或 B-Mount 50407011/12/10）' },
+    { lensGroup: 'Rodenstock HR', lensName: '90 HR Digaron-SW', hbdV: 'OK', hbdX: 'OK', boardOrNote: '全卡口 OK（010900 平板或 B-Mount 50429011/12/10）' },
     { lensGroup: 'Rodenstock HR', lensName: '100 HR Digaron-S', hbdV: 'OK', hbdX: 'OK', boardOrNote: '全卡口 OK（010900 平接板）' },
-    { lensGroup: 'Rodenstock HR', lensName: '105 HR Digaron Macro float', hbdV: 'OK', hbdX: 'OK', boardOrNote: '全卡口 OK（010900 平接板）' },
-    { lensGroup: 'Rodenstock HR', lensName: '138 HR Digaron SW float', hbdV: 'OK', hbdX: 'OK', boardOrNote: '全卡口 OK（建议切换套装标配 15cm 单轨）' },
+    { lensGroup: 'Rodenstock HR', lensName: '105 HR Digaron Macro float', hbdV: 'OK', hbdX: 'OK', boardOrNote: '全卡口 OK（专用接板 SKU 010910 或原厂 B-Mount 50408011，带浮动镜组）' },
+    { lensGroup: 'Rodenstock HR', lensName: '138 HR Digaron SW float', hbdV: 'OK', hbdX: 'OK', boardOrNote: '全卡口 OK（无穷远 Ø110mm，专用接板 SKU 010913 或 B-Mount 50421311/12，建议 15cm 长轨）' },
 
     // Other Rodenstock (6)
     { lensGroup: 'Other Rodenstock', lensName: '35 Apo-Sironar digital', hbdV: 'OK*', hbdX: 'X', boardOrNote: 'HBD-V 需 010905 10mm 凹板（OK*）；HBD-X 不支持' },
@@ -78,7 +91,7 @@ const ARCA_PICO_CHART: CameraOfficialLensChart = {
     { lensGroup: 'Other Rodenstock', lensName: '120 Apo-Sironar digital', hbdV: 'OK', hbdX: 'OK', boardOrNote: '全卡口 OK（010900 平接板）' },
     { lensGroup: 'Other Rodenstock', lensName: '135 Apo-Sironar digital', hbdV: 'OK', hbdX: 'OK', boardOrNote: '全卡口 OK（建议切换套装标配 15cm 单轨）' },
 
-    // Schneider (13 official table rows + 180mm T advisory note)
+    // Schneider (13 official table rows + 38 XL & 180 T advisory rows)
     { lensGroup: 'Schneider', lensName: '24 XL Apo-Digitar', hbdV: 'X', hbdX: 'X', boardOrNote: '全系统不支持（后焦过短）' },
     { lensGroup: 'Schneider', lensName: '28 XL Super-Digitar', hbdV: 'OK*', hbdX: 'X', boardOrNote: 'HBD-V 需 010905 10mm 凹板（OK*）；HBD-X 不支持' },
     {
@@ -172,17 +185,31 @@ const ARCA_PICO_CHART: CameraOfficialLensChart = {
       lensName: 'Canon TS-E 24mm f/3.5L II',
       hbdV: 'OK*',
       hbdX: 'X',
-      boardOrNote: '官方提供工厂拆壳 B-Mount 改口（仅支持 CFV 后背；另支持 50mm TS-E）',
+      boardOrNote: '官方提供工厂拆壳 B-Mount 改口（或直接选购原厂 ARCA 24mm SKU 010524 / ARCA 50mm SKU 010550）',
       configuratorLensId: 'canon-tse-24',
       recommendedBoardIdV: 'arca-b-ef',
       recommendedBoardIdX: 'arca-b-ef',
     },
     {
-      lensGroup: 'Hasselblad H',
+      lensGroup: '中画幅转接体系',
       lensName: 'Hasselblad HC / HCD 全系 12 支',
       hbdV: 'OK*',
       hbdX: 'OK*',
-      boardOrNote: '需 SKU 010909 哈苏 H 接板 + SKU 010500 电子光圈盒（完整 12 支明细见独立标签页）',
+      boardOrNote: 'SKU 010909 哈苏 H 接板 + SKU 010500 光圈控制盒，全行程动作无限制（明细见独立标签）',
+    },
+    {
+      lensGroup: '中画幅转接体系',
+      lensName: 'Phase One 蓝圈 LS / Mamiya 645 全系 22 支',
+      hbdV: 'OK*',
+      hbdX: 'OK*',
+      boardOrNote: 'SKU 010915 M645 接板（蓝圈/AF 必配 010500；手动 Sekor C/N/A 免供电，明细见独立标签）',
+    },
+    {
+      lensGroup: '中画幅转接体系',
+      lensName: 'Contax 645 Carl Zeiss T* 全系 9 支',
+      hbdV: 'OK*',
+      hbdX: 'OK*',
+      boardOrNote: 'SKU 010914 Contax 645 接板 + SKU 010500 光圈控制盒（35mm–350mm 及 45–90 变焦，明细见独立标签）',
     },
   ],
 };
@@ -1371,6 +1398,37 @@ export function getOfficialChartLensXianyuPrice(
     return isAlpaBarrel
       ? { label: '¥13,000 – ¥19,000', note: '含 ALPA 长焦延伸筒套装；裸头 ¥7.5k–11.5k' }
       : { label: '¥7,500 – ¥13,500', note: 'Copal #0 裸头 ¥7.5k–11.5k；长焦延伸板套装 ¥13k–18k' };
+  }
+
+  if (n.includes('arca 30mm') || n.includes('010530')) {
+    return {
+      label: '约 €4,500 HT（新品）',
+      note: '2026 新品首发价（折合人民币约 ¥3.5万未税）；另支持 Fuji 30mm 返厂改口 010530.1',
+    };
+  }
+  if (n.includes('arca 24mm') || n.includes('010524')) {
+    return {
+      label: '¥18,000 – ¥26,000',
+      note: 'Arca 原厂 B-Mount 定制镜，国内二手极少；可参考全新订货或 TS-E 24 II 改口方案',
+    };
+  }
+  if (n.includes('arca 50mm') || n.includes('010550')) {
+    return {
+      label: '¥17,000 – ¥25,000',
+      note: 'Arca 原厂 B-Mount 定制标头，国内二手极少；须配 010500 光圈控制盒',
+    };
+  }
+  if (n.includes('contax 645')) {
+    return {
+      label: '¥4,000 – ¥25,000',
+      note: '蔡司 T* 全系 9 支（45/2.8 约 ¥5.5k–8.8k，80/2 约 ¥13.5k–21k，详见康泰时 645 独立标签）',
+    };
+  }
+  if (n.includes('phase one') || n.includes('mamiya 645')) {
+    return {
+      label: '¥1,200 – ¥38,000',
+      note: '玛米亚手动头 ¥1.2k–4.5k，飞思蓝圈 LS ¥12k–38k（详见 Pico 飞思/玛米亚独立标签）',
+    };
   }
 
   return {
