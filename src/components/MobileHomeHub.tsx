@@ -452,6 +452,21 @@ export const MobileHomeHub: React.FC<MobileHomeHubProps> = ({
 
             <button
               type="button"
+              onClick={() => onOpenCatalogSubTab('pentax-645')}
+              className="text-left p-3.5 bg-white border border-[#DEE2E6] active:border-[#111315] rounded-[3px] space-y-1.5 min-h-[92px]"
+            >
+              <div className="flex items-center justify-between">
+                <Aperture className="w-4 h-4 text-[#15803D]" aria-hidden="true" />
+                <span className="text-[10px] tabular-nums-mono text-[#15803D] font-semibold">32 支</span>
+              </div>
+              <div className="text-xs font-bold text-[#111315]">宾得 Pentax 645</div>
+              <p className="text-[11px] text-[#525866] leading-snug">
+                A/FA/D FA/DA 全系 · 010912 免供电直装
+              </p>
+            </button>
+
+            <button
+              type="button"
               onClick={() => onOpenCatalogSubTab('cameras')}
               className="text-left p-3.5 bg-white border border-[#DEE2E6] active:border-[#111315] rounded-[3px] space-y-1.5 min-h-[92px]"
             >

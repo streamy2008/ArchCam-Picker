@@ -1437,6 +1437,12 @@ export function getOfficialChartLensXianyuPrice(
       note: 'A/FA 主力定焦仅 ¥900–¥4,500（FA 35/3.5 约 ¥2.8k–4.5k、A/FA 120 微距约 ¥1.4k–3.5k），详见宾得 645 独立标签',
     };
   }
+  if (n.includes('pentax 645')) {
+    return {
+      label: '¥650 – ¥28,000',
+      note: 'A/FA 主力定焦仅 ¥900–¥4,500（FA 35/3.5 约 ¥2.8k–4.5k、A/FA 120 微距约 ¥1.4k–3.5k），详见宾得 645 独立标签',
+    };
+  }
   if (n.includes('phase one') || n.includes('mamiya 645')) {
     return {
       label: '¥1,200 – ¥38,000',
