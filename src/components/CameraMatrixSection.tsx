@@ -22,6 +22,9 @@ import {
   CONTAX_645_SYSTEM_REQ,
   LENSES,
   OFFICIAL_CAMERA_LENS_MATRIX,
+  PENTAX_645_LENSES,
+  PENTAX_645_SYSTEM_REQ,
+  Pentax645SeriesId,
   PICO_CASE_STUDY_LINKS,
   PICO_HASSELBLAD_H_LENSES,
   PICO_HASSELBLAD_H_SYSTEM_REQ,
@@ -43,6 +46,7 @@ export type MatrixSubTab =
   | 'pico-hc-hcd'
   | 'pico-m645'
   | 'contax-645'
+  | 'pentax-645'
   | 'cameras'
   | 'boards';
 
@@ -137,6 +141,12 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
   const [contaxSort, setContaxSort] = useState<
     'default' | 'ic-desc' | 'weight-asc' | 'price-asc' | 'price-desc'
   >('default');
+  const [pentaxSeriesFilter, setPentaxSeriesFilter] = useState<'ALL' | Pentax645SeriesId>('ALL');
+  const [pentaxTypeFilter, setPentaxTypeFilter] = useState<'ALL' | 'prime' | 'zoom'>('ALL');
+  const [pentaxOnlyMechRing, setPentaxOnlyMechRing] = useState<boolean>(false);
+  const [pentaxSort, setPentaxSort] = useState<
+    'default' | 'ic-desc' | 'weight-asc' | 'price-asc' | 'price-desc'
+  >('default');
   const [officialBackendView, setOfficialBackendView] = useState<BackendId>(selectedBackendId);
   const [inspectedCell, setInspectedCell] = useState<{ cameraId: string; lensId: string }>({
     cameraId: 'arca-pico',
@@ -152,6 +162,9 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
   );
   const [selectedContaxPreviewId, setSelectedContaxPreviewId] = useState<string>(
     CONTAX_645_LENSES[1]?.id ?? CONTAX_645_LENSES[0]?.id ?? ''
+  );
+  const [selectedPentaxPreviewId, setSelectedPentaxPreviewId] = useState<string>(
+    PENTAX_645_LENSES.find((l) => l.id === 'p645-fa-35')?.id ?? PENTAX_645_LENSES[0]?.id ?? ''
   );
 
   const activeOfficialChart = useMemo(
@@ -201,6 +214,7 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
     const isPhase = lower.includes('phase') || lower.includes('mamiya') || lower.includes('蓝圈');
     const isHc = lower.includes('hasselblad') || lower.includes('hc');
     const isContax = lower.includes('contax') || lower.includes('zeiss');
+    const isPentax = lower.includes('pentax');
     const isArca30 = lower.includes('arca 30mm') || lower.includes('010530');
     return {
       id: `chart-${row.lensName}`,
@@ -209,6 +223,8 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
       focalLengthMm: focal,
       flangeFocalDistanceMm: isCanon
         ? 44
+        : isPentax
+        ? 70.87
         : isContax
         ? 64.0
         : isPhase
@@ -216,9 +232,11 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
         : isHc
         ? 61.6
         : Math.max(40, Math.round(focal * 0.95)),
-      imageCircleMm: isArca30 ? 90 : isCanon ? 67.2 : isContax ? 76 : focal <= 40 ? 90 : 100,
+      imageCircleMm: isArca30 ? 90 : isCanon ? 67.2 : isPentax ? 76 : isContax ? 76 : focal <= 40 ? 90 : 100,
       mountStyle: isCanon
         ? 'canon-tse'
+        : isPentax
+        ? 'pentax-645'
         : isContax
         ? 'contax-645'
         : isPhase
@@ -227,7 +245,7 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
         ? 'hasselblad-hc'
         : 'copal0',
       isBulbous: isCanon && focal <= 17,
-      isFlaredWide: !isCanon && !isContax && focal <= 38,
+      isFlaredWide: !isCanon && !isContax && !isPentax && focal <= 38,
     };
   };
 
@@ -273,7 +291,7 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
   };
 
   const renderPicoCaseLinksBlock = (
-    tabKey: 'arca-pico' | 'contax-645' | 'pico-m645' | 'pico-hc-hcd'
+    tabKey: 'arca-pico' | 'contax-645' | 'pentax-645' | 'pico-m645' | 'pico-hc-hcd'
   ) => {
     const items = PICO_CASE_STUDY_LINKS.filter((link) => link.relevantTabs.includes(tabKey));
     return (
@@ -284,7 +302,7 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
               Arca-Swiss Pico 镜头实战案例、官方接板与社区参考链接
             </h4>
             <p className="text-[11px] text-[#525866] mt-0.5">
-              已核验直链 · 含官方 Contax 645（SKU 010914）/ M645（010915）/ 哈苏 H（010909）接板与建筑摄影师实测资源
+              已核验直链 · 含官方 Pentax 645（010912）/ Contax 645（010914）/ M645（010915）/ 哈苏 H（010909）接板与实测资源
             </p>
           </div>
           <span className="text-[11px] tabular-nums-mono text-[#525866] shrink-0">
@@ -427,6 +445,17 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
               }`}
             >
               康泰时 645 蔡司 (9)
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveSubTab('pentax-645')}
+              className={`min-h-[40px] md:min-h-0 px-3 py-2 text-xs font-medium rounded-[2px] transition-colors duration-150 whitespace-nowrap shrink-0 text-center ${
+                activeSubTab === 'pentax-645'
+                  ? 'bg-white text-[#111315] border border-[#DEE2E6]'
+                  : 'text-[#525866] hover:text-[#111315] border border-transparent'
+              }`}
+            >
+              宾得 645 全系 (32)
             </button>
             <button
               type="button"
@@ -692,7 +721,14 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
                     onClick={() => setActiveSubTab('contax-645')}
                     className="text-xs font-medium text-[#926B1F] hover:underline"
                   >
-                    康泰时 645 蔡司全系与成像圈/重量 (9) →
+                    康泰时 645 蔡司 (9) →
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveSubTab('pentax-645')}
+                    className="text-xs font-medium text-[#15803D] hover:underline"
+                  >
+                    宾得 645 全系 (32) →
                   </button>
                 </div>
               )}
@@ -2170,6 +2206,557 @@ export const CameraMatrixSection: React.FC<CameraMatrixSectionProps> = ({
             </div>
 
             {renderPicoCaseLinksBlock('contax-645')}
+          </div>
+        ) : activeSubTab === 'pentax-645' ? (
+          /* Sub-View: Pentax 645 Full-Line 32 Lenses (D FA / DA · FA · A / LS) */
+          <div className="pt-6 sm:pt-8 space-y-6">
+            {/* Pentax 645 System Engineering Header */}
+            <div className="border border-[#DEE2E6] bg-[#F8F9FA] p-4 sm:p-5 space-y-4">
+              <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="font-bold text-[#15803D]">Pentax 645 全系光学档案</span>
+                    <span className="text-[#DEE2E6]">|</span>
+                    <span className="tabular-nums-mono text-[#15803D] font-semibold">
+                      Pico 官方接板 SKU {PENTAX_645_SYSTEM_REQ.lensPlateSku}（纯机械 · 免 010500）
+                    </span>
+                    <span className="text-[#DEE2E6]">|</span>
+                    <span className="tabular-nums-mono text-[#111315] font-semibold">
+                      法兰距 {PENTAX_645_SYSTEM_REQ.flangeFocalDistanceMm.toFixed(2)} mm · 像场 Ø60–92 mm
+                    </span>
+                  </div>
+                  <h3 className="text-lg sm:text-xl font-bold text-[#111315]">
+                    宾得 Pentax 645 全系 32 支镜头参数、成像圈、光圈环与重量总表
+                  </h3>
+                  <p className="text-xs text-[#525866] leading-relaxed max-w-4xl">
+                    {PENTAX_645_SYSTEM_REQ.adapterNote}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-3 gap-3 text-xs shrink-0 border-t lg:border-t-0 lg:border-l border-[#DEE2E6] pt-3 lg:pt-0 lg:pl-5">
+                  <div>
+                    <div className="text-[11px] text-[#525866]">Pico / Actus 接板</div>
+                    <div className="font-bold tabular-nums-mono text-[#15803D] mt-0.5">
+                      {PENTAX_645_SYSTEM_REQ.lensPlateSku} / ACB-P645
+                    </div>
+                    <div className="text-[11px] text-[#525866]">27 支带环免供电</div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] text-[#525866]">645 最长法兰距</div>
+                    <div className="font-bold tabular-nums-mono text-[#1D4ED8] mt-0.5">70.87 mm</div>
+                    <div className="text-[11px] text-[#525866]">皮腔余量最宽松</div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] text-[#525866]">重量 / 性价比</div>
+                    <div className="font-bold tabular-nums-mono text-[#926B1F] mt-0.5">218g 起</div>
+                    <div className="text-[11px] text-[#525866]">千元级高锐神头</div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3 border-t border-[#DEE2E6] text-xs text-[#525866] leading-relaxed">
+                <p>
+                  <strong className="text-[#111315]">光圈环分界（A/FA 免电控 vs D FA/DA 须拨杆）：</strong>
+                  {PENTAX_645_SYSTEM_REQ.apertureControlNote}
+                </p>
+                <p>
+                  <strong className="text-[#111315]">成像圈与 DA 数字画幅注意：</strong>
+                  {PENTAX_645_SYSTEM_REQ.imageCircleNote}
+                </p>
+              </div>
+            </div>
+
+            {/* Filter & Sort Toolbar */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex flex-wrap p-1 bg-[#F1F3F5] border border-[#DEE2E6] rounded-[3px]">
+                  {[
+                    { value: 'ALL' as const, label: `全部 (${PENTAX_645_LENSES.length})` },
+                    { value: 'fa' as const, label: 'FA 自动·带环 (14)' },
+                    { value: 'a' as const, label: 'A 手动·含LS (13)' },
+                    { value: 'dfa-da' as const, label: 'D FA / DA 数字 (5)' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setPentaxSeriesFilter(opt.value)}
+                      className={`px-3 py-1.5 text-xs font-medium rounded-[2px] transition-colors whitespace-nowrap ${
+                        pentaxSeriesFilter === opt.value
+                          ? 'bg-white text-[#111315] border border-[#DEE2E6]'
+                          : 'text-[#525866] hover:text-[#111315] border border-transparent'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="inline-flex p-1 bg-[#F1F3F5] border border-[#DEE2E6] rounded-[3px]">
+                  {[
+                    { value: 'ALL' as const, label: '全部' },
+                    { value: 'prime' as const, label: '定焦 (24)' },
+                    { value: 'zoom' as const, label: '变焦 (8)' },
+                  ].map((t) => (
+                    <button
+                      key={t.value}
+                      type="button"
+                      onClick={() => setPentaxTypeFilter(t.value)}
+                      className={`px-2.5 py-1.5 text-xs font-medium rounded-[2px] transition-colors whitespace-nowrap ${
+                        pentaxTypeFilter === t.value
+                          ? 'bg-white text-[#111315] border border-[#DEE2E6]'
+                          : 'text-[#525866] hover:text-[#111315] border border-transparent'
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setPentaxOnlyMechRing((v) => !v)}
+                  className={`px-3 py-2 text-xs font-medium border rounded-[3px] transition-colors whitespace-nowrap ${
+                    pentaxOnlyMechRing
+                      ? 'bg-[#15803D] text-white border-[#15803D]'
+                      : 'bg-white text-[#111315] border-[#DEE2E6] hover:border-[#111315]'
+                  }`}
+                >
+                  {pentaxOnlyMechRing ? '✓ 仅看带机械光圈环 (27)' : '仅看 Pico 010912 直控环 (27)'}
+                </button>
+
+                <div className="inline-flex flex-wrap p-1 bg-[#F1F3F5] border border-[#DEE2E6] rounded-[3px]">
+                  {[
+                    { value: 'default' as const, label: '按系列默认' },
+                    { value: 'ic-desc' as const, label: '成像圈 大→小' },
+                    { value: 'weight-asc' as const, label: '重量 轻→重' },
+                    { value: 'price-asc' as const, label: '闲鱼价 低→高' },
+                    { value: 'price-desc' as const, label: '闲鱼价 高→低' },
+                  ].map((s) => (
+                    <button
+                      key={s.value}
+                      type="button"
+                      onClick={() => setPentaxSort(s.value)}
+                      className={`px-2.5 py-1.5 text-xs font-medium rounded-[2px] transition-colors whitespace-nowrap ${
+                        pentaxSort === s.value
+                          ? 'bg-white text-[#111315] border border-[#DEE2E6]'
+                          : 'text-[#525866] hover:text-[#111315] border border-transparent'
+                      }`}
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => onLoadCameraToRig('arca-pico')}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-[#111315] text-white hover:bg-[#C8281E] rounded-[3px] transition-colors whitespace-nowrap shrink-0"
+              >
+                <span>在配置器中查看 Arca-Swiss Pico</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+
+            {/* Live Paired Arca-Swiss Pico × Pentax 645 Preview */}
+            {(() => {
+              const pLens =
+                PENTAX_645_LENSES.find((item) => item.id === selectedPentaxPreviewId) ??
+                PENTAX_645_LENSES[0];
+              const featuredIds = [
+                'p645-dfa-25',
+                'p645-fa-35',
+                'p645-fa-45',
+                'p645-dfa-55',
+                'p645-fa-75',
+                'p645-a-75-ls',
+                'p645-dfa-90-macro',
+                'p645-fa-120-macro',
+                'p645-a-120-macro',
+                'p645-fa-150',
+                'p645-fa-300-f4',
+                'p645-fa-33-55',
+                'p645-fa-45-85',
+              ];
+              const quickPickLenses = featuredIds
+                .map((id) => PENTAX_645_LENSES.find((l) => l.id === id))
+                .filter((l): l is (typeof PENTAX_645_LENSES)[number] => Boolean(l));
+
+              return (
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-xs font-semibold text-[#111315] mr-1">
+                      点击切换 Pico × 宾得 645 合体预览（亦可直接点击下方任意行）：
+                    </span>
+                    {quickPickLenses.map((item) => (
+                      <button
+                        key={`prev-p645-${item.id}`}
+                        type="button"
+                        onClick={() => setSelectedPentaxPreviewId(item.id)}
+                        className={`px-2 py-1 text-[11px] border rounded-[2px] transition-colors ${
+                          pLens.id === item.id
+                            ? 'bg-[#15803D] text-white border-[#15803D]'
+                            : 'bg-white text-[#525866] border-[#DEE2E6] hover:border-[#111315]'
+                        }`}
+                      >
+                        {item.series === 'dfa-da'
+                          ? 'D FA/DA'
+                          : item.series === 'fa'
+                          ? 'FA'
+                          : item.hasLeafShutter
+                          ? 'A·LS'
+                          : 'A'}{' '}
+                        {item.focalLengthLabel} ({item.weightGrams}g)
+                      </button>
+                    ))}
+                  </div>
+                  <RigAssemblyVisualizer
+                    camera={picoCameraObj}
+                    backend={activeBackendObj}
+                    lens={LENSES[4]}
+                    customLens={{
+                      id: pLens.id,
+                      name: pLens.model,
+                      shortName: pLens.model,
+                      focalLengthMm: pLens.focalLengthMm,
+                      flangeFocalDistanceMm: pLens.flangeFocalDistanceMm,
+                      imageCircleMm: pLens.imageCircleMm,
+                      mountStyle: 'pentax-645',
+                    }}
+                    totalWeightGrams={
+                      picoCameraObj.weightGrams + activeBackendObj.weightGrams + pLens.weightGrams
+                    }
+                    compact
+                  />
+                </div>
+              );
+            })()}
+
+            {(() => {
+              const filteredPentax = PENTAX_645_LENSES.filter((item) => {
+                if (pentaxSeriesFilter !== 'ALL' && item.series !== pentaxSeriesFilter) {
+                  return false;
+                }
+                if (pentaxTypeFilter !== 'ALL' && item.type !== pentaxTypeFilter) {
+                  return false;
+                }
+                if (pentaxOnlyMechRing && item.apertureControl !== 'mechanical-ring') {
+                  return false;
+                }
+                return true;
+              })
+                .slice()
+                .sort((a, b) => {
+                  if (pentaxSort === 'ic-desc') return b.imageCircleMm - a.imageCircleMm;
+                  if (pentaxSort === 'weight-asc') return a.weightGrams - b.weightGrams;
+                  if (pentaxSort === 'price-asc') return a.xianyuPriceMinRmb - b.xianyuPriceMinRmb;
+                  if (pentaxSort === 'price-desc') return b.xianyuPriceMaxRmb - a.xianyuPriceMaxRmb;
+                  return 0;
+                });
+
+              return (
+                <>
+                  {/* Mobile Native Cards for Pentax 645 */}
+                  <div className="md:hidden space-y-3">
+                    {filteredPentax.map((item) => {
+                      const barPct = Math.min(100, Math.round((item.imageCircleMm / 100) * 100));
+                      const barColor =
+                        item.coverageTier === 'generous-tele'
+                          ? 'bg-[#15803D]'
+                          : item.coverageTier === 'standard-645'
+                          ? 'bg-[#1D4ED8]'
+                          : 'bg-[#B45309]';
+
+                      return (
+                        <div
+                          key={`m-p645-${item.id}`}
+                          onClick={() => setSelectedPentaxPreviewId(item.id)}
+                          className={`bg-white border p-4 space-y-3 ${
+                            selectedPentaxPreviewId === item.id
+                              ? 'border-[#15803D]'
+                              : 'border-[#DEE2E6]'
+                          }`}
+                        >
+                          <div>
+                            <div className="flex items-center justify-between gap-2 text-[11px]">
+                              <span
+                                className={`font-bold ${
+                                  item.series === 'fa'
+                                    ? 'text-[#15803D]'
+                                    : item.series === 'a'
+                                    ? 'text-[#1D4ED8]'
+                                    : 'text-[#B45309]'
+                                }`}
+                              >
+                                {item.seriesLabel}
+                                {item.isStarLens ? ' · ★金星' : ''}
+                              </span>
+                              <span className="tabular-nums-mono font-bold text-[#111315]">
+                                {item.weightGrams.toLocaleString()} g · {item.filterThreadLabel}
+                              </span>
+                            </div>
+                            <h4 className="text-sm font-bold text-[#111315] mt-1">{item.model}</h4>
+                            <p className="text-[11px] text-[#525866] tabular-nums-mono mt-0.5">
+                              等效 {item.equiv35mmLabel} · {item.maxAperture}–{item.minAperture} ·{' '}
+                              {item.elementsGroups} · 最近 {item.minFocusM}m
+                            </p>
+                          </div>
+
+                          {/* Image Circle Visual Ruler */}
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="font-bold tabular-nums-mono text-[#111315]">
+                                成像圈 {item.imageCircleLabel}
+                              </span>
+                              <span className="font-bold tabular-nums-mono text-[#1D4ED8]">
+                                移轴 {item.safeShift4433Label}
+                              </span>
+                            </div>
+                            <div className="relative h-2 bg-[#F1F3F5] border border-[#DEE2E6] overflow-hidden">
+                              <div className={`h-full ${barColor}`} style={{ width: `${barPct}%` }} />
+                              <div
+                                className="absolute top-0 bottom-0 w-px bg-[#111315]/70"
+                                style={{ left: '54.8%' }}
+                                title="44×33 对角线 54.8mm"
+                              />
+                              <div
+                                className="absolute top-0 bottom-0 w-px bg-[#C8281E]/75"
+                                style={{ left: '69.7%' }}
+                                title="Pentax 645 胶片对角线 69.7mm"
+                              />
+                            </div>
+                            <div className="flex items-center justify-between text-[10px] tabular-nums-mono text-[#525866]">
+                              <span>44×33: 54.8</span>
+                              <span>P645 胶片: 69.7</span>
+                              <span>100mm</span>
+                            </div>
+                          </div>
+
+                          {/* Key Specs Grid: Aperture Control, Weight, Shift Margin */}
+                          <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#DEE2E6] text-[11px]">
+                            <div>
+                              <span className="text-[#525866] block">光圈操控</span>
+                              <strong
+                                className={
+                                  item.apertureControl === 'mechanical-ring'
+                                    ? 'text-[#15803D]'
+                                    : 'text-[#B45309]'
+                                }
+                              >
+                                {item.apertureControl === 'mechanical-ring'
+                                  ? '物理光圈环'
+                                  : '无环需拨杆'}
+                              </strong>
+                            </div>
+                            <div className="tabular-nums-mono">
+                              <span className="text-[#525866] block">单向移轴余量</span>
+                              <strong className="text-[#15803D]">
+                                +{((item.imageCircleMm - 54.8) / 2).toFixed(1)} mm
+                              </strong>
+                            </div>
+                            <div className="tabular-nums-mono">
+                              <span className="text-[#525866] block">法兰距</span>
+                              <strong className="text-[#111315]">
+                                {item.flangeFocalDistanceMm.toFixed(2)}mm
+                              </strong>
+                            </div>
+                          </div>
+
+                          {/* Xianyu Price Box */}
+                          <div className="px-3 py-2 bg-[#C8281E]/[0.05] border border-[#C8281E]/20 rounded-[2px] flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-medium text-[#525866] shrink-0">
+                              闲鱼二手参考价
+                            </span>
+                            <div className="text-right min-w-0">
+                              <div className="text-xs font-bold tabular-nums-mono text-[#C8281E]">
+                                {item.xianyuPriceLabel}
+                              </div>
+                              <div className="text-[10px] text-[#525866] truncate">
+                                {item.xianyuPriceNote}
+                              </div>
+                            </div>
+                          </div>
+
+                          <p className="text-xs text-[#525866] leading-relaxed">
+                            {item.architecturalNote}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Desktop Full Engineering Table for Pentax 645 */}
+                  <div className="hidden md:block border border-[#DEE2E6] bg-white overflow-x-auto touch-scroll-x">
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="border-b border-[#DEE2E6] bg-[#F8F9FA] text-[11px] font-semibold text-[#525866]">
+                          <th className="py-3 px-4 whitespace-nowrap">
+                            Pentax 645 镜头型号与光学结构（共 {filteredPentax.length} 支）
+                          </th>
+                          <th className="py-3 px-3 whitespace-nowrap">焦段 / 光圈 / 近摄</th>
+                          <th className="py-3 px-3 whitespace-nowrap">光圈环与快门</th>
+                          <th className="py-3 px-3 whitespace-nowrap">成像圈标尺（Ø mm）</th>
+                          <th className="py-3 px-3 whitespace-nowrap">44×33 安全移轴</th>
+                          <th className="py-3 px-3 text-right whitespace-nowrap">重量 (g)</th>
+                          <th className="py-3 px-3 whitespace-nowrap text-[#C8281E]">
+                            闲鱼二手参考价 (RMB)
+                          </th>
+                          <th className="py-3 px-4">技术机实战评价</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#DEE2E6] text-xs">
+                        {filteredPentax.map((item) => {
+                          const barPct = Math.min(100, Math.round((item.imageCircleMm / 100) * 100));
+                          const barColor =
+                            item.coverageTier === 'generous-tele'
+                              ? 'bg-[#15803D]'
+                              : item.coverageTier === 'standard-645'
+                              ? 'bg-[#1D4ED8]'
+                              : 'bg-[#B45309]';
+
+                          return (
+                            <tr
+                              key={item.id}
+                              onClick={() => setSelectedPentaxPreviewId(item.id)}
+                              className={`cursor-pointer transition-colors align-top ${
+                                selectedPentaxPreviewId === item.id
+                                  ? 'bg-[#15803D]/[0.05]'
+                                  : 'hover:bg-[#F8F9FA]'
+                              }`}
+                            >
+                              <td className="py-3.5 px-4 whitespace-nowrap">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="font-semibold text-sm text-[#111315]">
+                                    {item.model}
+                                  </span>
+                                  {item.isStarLens && (
+                                    <span className="text-[10px] font-bold text-[#926B1F] border border-[#926B1F]/40 px-1 py-0.2 rounded-[2px]">
+                                      ★星头
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="tabular-nums-mono text-[11px] text-[#525866] mt-0.5">
+                                  {item.seriesLabel} · {item.elementsGroups} · 滤镜{' '}
+                                  {item.filterThreadLabel}
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-3 whitespace-nowrap tabular-nums-mono text-[#111315]">
+                                <div className="font-semibold">
+                                  {item.focalLengthLabel}（等效 {item.equiv35mmLabel}）
+                                </div>
+                                <div className="text-[11px] text-[#525866] mt-0.5">
+                                  {item.maxAperture}–{item.minAperture} · 最近 {item.minFocusM}m · FFD 70.87mm
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-3 whitespace-nowrap">
+                                <div
+                                  className={`font-semibold ${
+                                    item.apertureControl === 'mechanical-ring'
+                                      ? 'text-[#15803D]'
+                                      : 'text-[#B45309]'
+                                  }`}
+                                >
+                                  {item.apertureControlLabel}
+                                </div>
+                                <div className="text-[11px] text-[#525866] mt-0.5">
+                                  {item.cfv100cStatus}
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-3 whitespace-nowrap min-w-[185px]">
+                                <div className="font-bold tabular-nums-mono text-[#111315]">
+                                  {item.imageCircleLabel}
+                                </div>
+                                <div className="mt-1.5 relative h-2 bg-[#F1F3F5] border border-[#DEE2E6] overflow-hidden">
+                                  <div
+                                    className={`h-full ${barColor}`}
+                                    style={{ width: `${barPct}%` }}
+                                  />
+                                  <div
+                                    className="absolute top-0 bottom-0 w-px bg-[#111315]/70"
+                                    style={{ left: '54.8%' }}
+                                    title="44×33mm 传感器对角线 54.8mm"
+                                  />
+                                  <div
+                                    className="absolute top-0 bottom-0 w-px bg-[#C8281E]/75"
+                                    style={{ left: '69.7%' }}
+                                    title="Pentax 645 胶片对角线 69.7mm"
+                                  />
+                                </div>
+                                <div className="flex items-center justify-between text-[10px] tabular-nums-mono text-[#525866] mt-0.5">
+                                  <span>44×33: 54.8</span>
+                                  <span>P645: 69.7</span>
+                                  <span>100mm</span>
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-3 whitespace-nowrap">
+                                <div
+                                  className={`font-bold tabular-nums-mono ${
+                                    item.coverageTier === 'generous-tele'
+                                      ? 'text-[#15803D]'
+                                      : item.coverageTier === 'standard-645'
+                                      ? 'text-[#1D4ED8]'
+                                      : 'text-[#B45309]'
+                                  }`}
+                                >
+                                  {item.safeShift4433Label}
+                                </div>
+                                <div className="text-[11px] text-[#525866] mt-0.5">
+                                  单向余量 +{((item.imageCircleMm - 54.8) / 2).toFixed(1)} mm
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-3 text-right tabular-nums-mono whitespace-nowrap">
+                                <div className="font-bold text-sm text-[#111315]">
+                                  {item.weightGrams.toLocaleString()}{' '}
+                                  <span className="text-xs font-normal text-[#525866]">g</span>
+                                </div>
+                                <div className="text-[10px] text-[#525866] mt-0.5">
+                                  {(item.weightGrams / 1000).toFixed(2)} kg
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-3 min-w-[175px]">
+                                <div className="font-bold tabular-nums-mono text-[#C8281E] whitespace-nowrap">
+                                  {item.xianyuPriceLabel}
+                                </div>
+                                <div className="text-[11px] text-[#525866] mt-0.5 leading-snug">
+                                  {item.xianyuPriceNote}
+                                </div>
+                              </td>
+                              <td className="py-3.5 px-4 text-[#525866] leading-relaxed max-w-[320px]">
+                                {item.architecturalNote}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              );
+            })()}
+
+            {/* Pentax 645 Engineering Footer */}
+            <div className="border border-[#DEE2E6] bg-[#F8F9FA] p-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-[#525866] leading-relaxed">
+              <div>
+                <p className="font-semibold text-[#111315] mb-1">1. 70.87mm 最长法兰距与零供电成本优势</p>
+                <p>
+                  宾得 645 法兰距达 <span className="tabular-nums-mono text-[#111315]">70.87mm</span>，在 Pico 与 Actus 搭配 X2D 100C 时皮腔余量比 M645 / C645 / 哈苏 H 都更宽裕；且全系 27 支 A/FA 镜头自带物理机械光圈环，配 <span className="tabular-nums-mono text-[#15803D]">SKU 010912</span> 即可直接开拍，省去 010500 电控模块预算。
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold text-[#111315] mb-1">2. 建筑技术机选镜黄金组合推荐</p>
+                <p>
+                  轻量化高性价比建筑三剑客：<strong className="text-[#111315]">FA 35mm f/3.5 AL</strong>（555g，约 ¥3k）、<strong className="text-[#111315]">FA 75mm f/2.8</strong>（218g，约 ¥1.2k）与 <strong className="text-[#111315]">A/FA 120mm f/4 Macro</strong>（680–735g，Ø86mm 像场，约 ¥2k）；若偏好一镜走天涯可选 <strong className="text-[#111315]">FA 33–55 + FA 45–85</strong>。
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold text-[#111315] mb-1">3. 避坑提醒：D FA / DA 镜身无光圈环</p>
+                <p>
+                  现代 <span className="tabular-nums-mono text-[#111315]">D FA 25/35/55/90</span> 与 <span className="tabular-nums-mono text-[#111315]">DA 28–45</span> 均已取消实体光圈环，装入纯机械接板（如 Pico 010912）无法拧动光圈；若主力用 D FA 系列，建议选带卡口光圈拨杆的 <strong className="text-[#111315]">Cambo ACB-P645</strong> 或第三方带拨杆转接方案。
+                </p>
+              </div>
+            </div>
+
+            {renderPicoCaseLinksBlock('pentax-645')}
           </div>
         ) : activeSubTab === 'official-lenses' ? (
           /* Sub-View: Official Verified 12 Cameras × 7 Lenses Compatibility Matrix */

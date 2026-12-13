@@ -19,7 +19,7 @@ export interface CustomPreviewLens {
   focalLengthMm: number;
   flangeFocalDistanceMm: number;
   imageCircleMm: number;
-  mountStyle: 'copal0' | 'canon-tse' | 'phaseone-m645' | 'hasselblad-hc' | 'contax-645';
+  mountStyle: 'copal0' | 'canon-tse' | 'phaseone-m645' | 'hasselblad-hc' | 'contax-645' | 'pentax-645';
   isBulbous?: boolean;
   isFlaredWide?: boolean;
 }
@@ -106,8 +106,10 @@ export const RigAssemblyVisualizer: React.FC<RigAssemblyVisualizerProps> = ({
         : 76
       : activeLens.mountStyle === 'phaseone-m645'
       ? Math.max(58, Math.min(108, 42 + activeLens.focalLengthMm * 0.34))
-      : activeLens.mountStyle === 'hasselblad-hc' || activeLens.mountStyle === 'contax-645'
-      ? Math.max(58, Math.min(112, 42 + activeLens.focalLengthMm * 0.28))
+      : activeLens.mountStyle === 'hasselblad-hc' ||
+        activeLens.mountStyle === 'contax-645' ||
+        activeLens.mountStyle === 'pentax-645'
+      ? Math.max(54, Math.min(114, 40 + activeLens.focalLengthMm * 0.26))
       : activeLens.focalLengthMm >= 160
       ? 96
       : activeLens.focalLengthMm >= 110
@@ -127,7 +129,8 @@ export const RigAssemblyVisualizer: React.FC<RigAssemblyVisualizerProps> = ({
       ? 38
       : activeLens.mountStyle === 'phaseone-m645' ||
         activeLens.mountStyle === 'hasselblad-hc' ||
-        activeLens.mountStyle === 'contax-645'
+        activeLens.mountStyle === 'contax-645' ||
+        activeLens.mountStyle === 'pentax-645'
       ? 36
       : activeLens.focalLengthMm >= 160
       ? 33
@@ -1098,8 +1101,9 @@ export const RigAssemblyVisualizer: React.FC<RigAssemblyVisualizerProps> = ({
                 </g>
               ) : activeLens.mountStyle === 'phaseone-m645' ||
                 activeLens.mountStyle === 'hasselblad-hc' ||
-                activeLens.mountStyle === 'contax-645' ? (
-                /* PHASE ONE BLUE RING LS / HASSELBLAD HC-HCD / CONTAX 645 CARL ZEISS T* */
+                activeLens.mountStyle === 'contax-645' ||
+                activeLens.mountStyle === 'pentax-645' ? (
+                /* PHASE ONE BLUE RING LS / HASSELBLAD HC-HCD / CONTAX 645 / PENTAX 645 */
                 <g>
                   <rect
                     x={lensMountX + 4}
@@ -1121,7 +1125,7 @@ export const RigAssemblyVisualizer: React.FC<RigAssemblyVisualizerProps> = ({
                     stroke="#0F1114"
                     strokeWidth="1"
                   />
-                  {/* Brand Signature Ring: Phase One Blue / Hasselblad Orange / Contax Champagne Gold */}
+                  {/* Brand Signature Ring: Phase One Blue / Hasselblad Orange / Contax Champagne Gold / Pentax Green */}
                   <rect
                     x={lensMountX + lensBarrelLen - 14}
                     y={axisY - lensFrontRadius + 1}
@@ -1132,6 +1136,8 @@ export const RigAssemblyVisualizer: React.FC<RigAssemblyVisualizerProps> = ({
                         ? '#1D4ED8'
                         : activeLens.mountStyle === 'contax-645'
                         ? '#C8A24A'
+                        : activeLens.mountStyle === 'pentax-645'
+                        ? '#15803D'
                         : '#EA580C'
                     }
                   />

@@ -23,6 +23,7 @@ import {
   LensBoardOption,
   LENSES,
   LensSpec,
+  PENTAX_645_LENSES,
   PICO_HASSELBLAD_H_LENSES,
   PICO_M645_LENSES,
 } from '../data/equipment';
@@ -62,7 +63,7 @@ interface QuickSearchResult {
   action: () => void;
 }
 
-const QUICK_SEARCH_CHIPS = ['38 XL', 'Pico', '康泰时', '蓝圈', 'HC 报价', 'Techno'];
+const QUICK_SEARCH_CHIPS = ['38 XL', 'Pico', '宾得 645', '康泰时', '蓝圈', 'HC 报价'];
 
 export const MobileHomeHub: React.FC<MobileHomeHubProps> = ({
   camera,
@@ -158,6 +159,21 @@ export const MobileHomeHub: React.FC<MobileHomeHubProps> = ({
           subtitle: `${c.imageCircleLabel} · ${c.weightGrams}g · 44×33 移轴 ${c.safeShift4433Label}`,
           badge: c.xianyuPriceLabel,
           action: () => onOpenCatalogSubTab('contax-645'),
+        });
+      }
+    }
+
+    // 6. Match 32 Pentax 645 Full-Line Lenses (A / FA / D FA / DA)
+    for (const p of PENTAX_645_LENSES) {
+      const hay = `宾得 pentax 645 p645 010912 acb-p645 smc hd dfa da fa a ls 镜间快门 金星 成像圈 重量 闲鱼 报价 ${p.model} ${p.seriesLabel} ${p.focalLengthLabel} ${p.imageCircleMm} ${p.weightGrams}g ${p.xianyuPriceLabel}`.toLowerCase();
+      if (hay.includes(q)) {
+        results.push({
+          id: `p645-${p.id}`,
+          category: '宾得 Pentax 645 全系',
+          title: p.model,
+          subtitle: `${p.imageCircleLabel} · ${p.weightGrams}g · ${p.apertureControlLabel}`,
+          badge: p.xianyuPriceLabel,
+          action: () => onOpenCatalogSubTab('pentax-645'),
         });
       }
     }
@@ -416,6 +432,21 @@ export const MobileHomeHub: React.FC<MobileHomeHubProps> = ({
               <div className="text-xs font-bold text-[#111315]">康泰时 645 蔡司</div>
               <p className="text-[11px] text-[#525866] leading-snug">
                 全系参数、Ø72–90mm 成像圈、重量与闲鱼价
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onOpenCatalogSubTab('pentax-645')}
+              className="text-left p-3.5 bg-white border border-[#DEE2E6] active:border-[#111315] rounded-[3px] space-y-1.5 min-h-[92px]"
+            >
+              <div className="flex items-center justify-between">
+                <Aperture className="w-4 h-4 text-[#15803D]" aria-hidden="true" />
+                <span className="text-[10px] tabular-nums-mono text-[#15803D] font-semibold">32 支</span>
+              </div>
+              <div className="text-xs font-bold text-[#111315]">宾得 Pentax 645</div>
+              <p className="text-[11px] text-[#525866] leading-snug">
+                A/FA/D FA/DA 全系 · 010912 免供电直装
               </p>
             </button>
 

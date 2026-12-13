@@ -6,7 +6,7 @@ type BlueprintTab = 'specs-calibration' | 'native-rodenstock' | 'boards-13' | 's
 
 interface PicoSystemBlueprintPanelProps {
   selectedBackendId: BackendId;
-  onJumpToSubTab?: (tab: 'pico-hc-hcd' | 'pico-m645' | 'contax-645') => void;
+  onJumpToSubTab?: (tab: 'pico-hc-hcd' | 'pico-m645' | 'contax-645' | 'pentax-645') => void;
 }
 
 export const PicoSystemBlueprintPanel: React.FC<PicoSystemBlueprintPanelProps> = ({
@@ -300,6 +300,14 @@ export const PicoSystemBlueprintPanel: React.FC<PicoSystemBlueprintPanelProps> =
                   className="inline-flex items-center gap-1 text-[#926B1F] hover:underline font-medium"
                 >
                   <span>010914 康泰时 645 列表</span>
+                  <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onJumpToSubTab('pentax-645')}
+                  className="inline-flex items-center gap-1 text-[#15803D] hover:underline font-medium"
+                >
+                  <span>010912 宾得 645 列表</span>
                   <ArrowRight className="w-3 h-3" aria-hidden="true" />
                 </button>
               </div>

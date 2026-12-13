@@ -36,7 +36,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 ALPA、Cambo、Arca-Swiss 与 Linhof 建筑技术相机精密对比
               </h1>
               <p className="text-[15px] leading-relaxed text-[#525866] max-w-[60ch]">
-                围绕 <strong className="font-semibold text-[#111315]">43.8×32.9mm 一亿像素传感器</strong>，一站式核验四大品牌 12 款平板与皮腔机身（含 Arca-Swiss Pico 法国官方全系 SKU 与 13 款 B-Mount 接板）、大画幅数字头与康泰时 645 / 飞思 M645 / 哈苏 H 镜头群的真实法兰距余量、移轴像场与沙姆景深。
+                围绕 <strong className="font-semibold text-[#111315]">43.8×32.9mm 一亿像素传感器</strong>，一站式核验四大品牌 12 款平板与皮腔机身（含 Arca-Swiss Pico 法国官方全系 SKU 与 13 款 B-Mount 接板）、大画幅数字头与宾得 645 / 康泰时 645 / 飞思 M645 / 哈苏 H 镜头群的真实法兰距余量、移轴像场与沙姆景深。
               </p>
             </div>
 
@@ -177,9 +177,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <div className="p-5">
             <p className="text-xs text-[#525866] mb-1">官方镜头与中画幅目录</p>
             <p className="text-2xl font-semibold tabular-nums-mono text-[#111315]">
-              17–350<span className="text-xs font-normal text-[#525866] ml-1.5">mm · 全焦段</span>
+              17–600<span className="text-xs font-normal text-[#525866] ml-1.5">mm · 全焦段</span>
             </p>
-            <p className="text-xs text-[#525866] mt-1.5">ARCA 24/30/50 · 施耐德/罗敦 · C645/M645/HC</p>
+            <p className="text-xs text-[#525866] mt-1.5">ARCA 24/30/50 · 施耐德/罗敦 · P645/C645/M645/HC</p>
           </div>
           <div className="p-5">
             <p className="text-xs text-[#525866] mb-1">镜头接板与双向互通</p>

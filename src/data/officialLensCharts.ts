@@ -61,7 +61,7 @@ const ARCA_PICO_CHART: CameraOfficialLensChart = {
     '关键勘误核实：根据官方清单，Schneider 47 XL Digitar 在 HBD-X（X2D 100C）上为「OK*」（配 010905 10mm 凹板即全功能适配），仅在 Fuji GFX / Sony E / L-Mount / Canon R 上受限为 NO MOVEMENT*、Nikon Z 为 NO TILT*！',
     'Arca-Swiss 原厂 B-Mount 镜头新增 2026 款 ARCA 30mm f/5.6（SKU 010530，Ø90mm 像场、725g、105mm 滤镜，另提供 010530.1 Fuji 30mm 改口），全系无反与数字后背均全动作无限制；ARCA 24/30/50mm 均带浮动后镜组，须配合机身止点校准卡位（cliquet）与 010500 光圈盒。',
     'Rodenstock HR 原厂提供 B-Mount 预装三版本：Aperture Only（纯光圈筒 504...11）、X-Shutter（504...12）与客户自供 Copal #0（504...10）；105 Macro / 138 SW 亦配有专用接板 010910 / 010913。',
-    '多卡口电子与机械扩展：经 010909（哈苏 H 12 支）、010915（飞思蓝圈/M645 22 支）、010914（康泰时 645 蔡司 9 支）+ 010500 控制盒完整支持三大中画幅体系，并可通过 010907 复用 Arca R-Mount 镜头、091015 反向复用于 F-Line / M-Line。',
+    '多卡口电子与机械扩展：经 010909（哈苏 H 12 支）、010915（飞思蓝圈/M645 22 支）、010914（康泰时 645 蔡司 9 支）+ 010500 控制盒完整支持三大电控中画幅体系；另经 010912（Pentax 645 纯机械接板）免 010500 直装宾得 645 A/FA 27 支带光圈环镜头（全系 32 支），并可通过 010907 复用 Arca R-Mount、091015 反向复用于 F-Line / M-Line。',
   ],
   rows: [
     // Arca-Swiss Native B-Mount Lenses (3 — verified on arca-swiss-magasin.com)
@@ -210,6 +210,13 @@ const ARCA_PICO_CHART: CameraOfficialLensChart = {
       hbdV: 'OK*',
       hbdX: 'OK*',
       boardOrNote: 'SKU 010914 Contax 645 接板 + SKU 010500 光圈控制盒（35mm–350mm 及 45–90 变焦，明细见独立标签）',
+    },
+    {
+      lensGroup: '中画幅转接体系',
+      lensName: 'Pentax 645 全系 32 支（A / FA / D FA / DA）',
+      hbdV: 'OK*',
+      hbdX: 'OK*',
+      boardOrNote: 'SKU 010912 Pentax 645 纯机械接板（免 010500！70.87mm 超长法兰距；A/FA 27 支带光圈环直控，D FA/DA 5 支无环须拨杆，明细见独立标签）',
     },
   ],
 };
@@ -1422,6 +1429,12 @@ export function getOfficialChartLensXianyuPrice(
     return {
       label: '¥4,000 – ¥25,000',
       note: '蔡司 T* 全系 9 支（45/2.8 约 ¥5.5k–8.8k，80/2 约 ¥13.5k–21k，详见康泰时 645 独立标签）',
+    };
+  }
+  if (n.includes('pentax 645')) {
+    return {
+      label: '¥650 – ¥28,000',
+      note: 'A/FA 主力定焦仅 ¥900–¥4,500（FA 35/3.5 约 ¥2.8k–4.5k、A/FA 120 微距约 ¥1.4k–3.5k），详见宾得 645 独立标签',
     };
   }
   if (n.includes('phase one') || n.includes('mamiya 645')) {
